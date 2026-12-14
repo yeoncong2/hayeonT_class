@@ -131,7 +131,7 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
               return (
                 <motion.button
                   key={u.no}
-                  onClick={() => (empty ? notify('📦 3학년 교과서가 나오면 채워질 거예요!') : onOpen(u.no))}
+                  onClick={() => (empty ? notify(`📦 ${g.grade}학년 ${semester}학기 교과서가 나오면 채워질 거예요!`) : onOpen(u.no))}
                   initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.07, type: 'spring', stiffness: 260, damping: 22 }}

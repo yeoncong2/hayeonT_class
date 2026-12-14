@@ -382,33 +382,93 @@
       "label": "3학년",
       "emoji": "🐔",
       "color": "lilac",
-      "tagline": "새 교과서가 오면 여기에 차곡차곡 채워요",
+      "tagline": "함께 생각하고 책임 있게 말해요",
       "ready": true,
       "semesters": {
         "1": [
           {
             "no": 1,
-            "title": "",
-            "emoji": "📦",
-            "lessons": []
+            "title": "더불어 사는 우리",
+            "emoji": "🤝",
+            "lessons": [
+              {
+                "title": "푸른 머리카락",
+                "area": "문학",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              },
+              {
+                "title": "함께 읽고 나누기",
+                "area": "읽기",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              }
+            ]
           },
           {
             "no": 2,
-            "title": "",
-            "emoji": "📦",
-            "lessons": []
+            "title": "생각을 담은 말과 글",
+            "emoji": "🗨️",
+            "lessons": [
+              {
+                "title": "문장의 짜임과 표현 효과",
+                "area": "문법",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              },
+              {
+                "title": "설득 전략 분석하며 듣기",
+                "area": "듣기·말하기",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              }
+            ]
           },
           {
             "no": 3,
-            "title": "",
-            "emoji": "📦",
-            "lessons": []
+            "title": "세상을 바꾸는 힘",
+            "emoji": "🔥",
+            "lessons": [
+              {
+                "title": "논리적으로 토론하기",
+                "area": "듣기·말하기",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              },
+              {
+                "title": "책임 있게 주장하는 글 쓰기",
+                "area": "쓰기",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              }
+            ]
           },
           {
             "no": 4,
-            "title": "",
-            "emoji": "📦",
-            "lessons": []
+            "title": "다양한 해석, 올바른 평가",
+            "emoji": "🖼️",
+            "lessons": [
+              {
+                "title": "한 그림이 다른 그림에게",
+                "area": "문학",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              },
+              {
+                "title": "매체 자료의 공정성 평가하기",
+                "area": "매체",
+                "textbook": "",
+                "worksheet": "",
+                "video": ""
+              }
+            ]
           }
         ],
         "2": [
