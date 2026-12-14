@@ -2,10 +2,33 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 // #admin 에서 선생님이 학생별 게임 기록을 보는 곳 (supabase/schema.sql 7번 game_progress)
-const GAMES = { 'sarajin-munbeop': { title: '사라진 문법 열쇠', grade: 1, semester: 2, rooms: ['품사의 방', '단어 분류의 방', '단어 공방'] } };
-
 const roomDone = (state, n) => Object.keys(state?.done || {}).filter((id) => state.done[id] && id.startsWith(`R${n}-`)).length;
 const countOf = (obj) => Object.values(obj || {}).filter(Boolean).length;
+// 음운 탐정 사무소: 사건 id 가 '1-3' 처럼 '챕터-번호' 예요.
+const caseDone = (state, ch) => Object.entries(state?.cases || {}).filter(([id, c]) => c?.solved && id.startsWith(`${ch}-`)).length;
+const hintCases = (state) => Object.values(state?.cases || {}).filter((c) => c?.hint > 0).length;
+const TAGS = { phoneme: '음운의 뜻', syll: '음절', jamo: '자음과 모음', name: '글자 이름', ieung: '두 가지 ㅇ', type: '단모음·이중 모음', vowel: '단모음 분류', place: '소리 나는 위치', manner: '소리 내는 방법', voice: '울림 여부', strength: '소리의 세기' };
+const topTags = (state) =>
+  Object.entries(state?.tags || {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([t]) => TAGS[t] || t)
+    .join(', ');
+
+// 게임마다 표의 칸(parts)과 마지막 칸(extra)을 정해요.
+const GAMES = {
+  'sarajin-munbeop': {
+    title: '사라진 문법 열쇠', grade: 1, semester: 2, total: 75, doneLabel: '탈출',
+    parts: ['품사의 방', '단어 분류의 방', '단어 공방'].map((x, i) => ({ head: `${i + 1}번 방`, csv: `${i + 1}번 방(${x})`, max: 25, count: (s) => roomDone(s, i + 1) })),
+    extra: { head: '틀림/힌트', csv: ['틀렸던 활동', '힌트 본 활동'], cells: (s) => [countOf(s?.wrong), countOf(s?.helped)] },
+  },
+  'eumun-tamjeong': {
+    title: '음운 탐정 사무소', grade: 2, semester: 2, total: 31, doneLabel: '모두 해결',
+    parts: [['챕터 1', 1, 5], ['챕터 2', 2, 6], ['챕터 3', 3, 20]].map(([h, ch, max]) => ({ head: h, csv: `${h} 해결`, max, count: (s) => caseDone(s, ch) })),
+    extra: { head: '힌트 본 사건/다시 볼 개념', csv: ['힌트 본 사건', '다시 볼 개념'], cells: (s) => [hintCases(s), topTags(s) || '-'] },
+  },
+};
 const fmt = (t) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function GameAdmin() {
@@ -48,8 +71,8 @@ export default function GameAdmin() {
   const shown = cls === 'all' ? rows : rows.filter((r) => r.student_no.startsWith(cls));
 
   const csv = () => {
-    const head = ['학번', '이름', ...info.rooms.map((x, i) => `${i + 1}번 방(${x})`), '전체 완료', '탈출', '틀렸던 활동', '힌트 본 활동', '마지막 저장'];
-    const lines = shown.map((r) => [r.student_no, r.student_name, ...info.rooms.map((_, i) => roomDone(r.state, i + 1)), `${r.done_count}/${r.total_count}`, r.escaped ? 'O' : '', countOf(r.state?.wrong), countOf(r.state?.helped), fmt(r.updated_at)]);
+    const head = ['학번', '이름', ...info.parts.map((p) => p.csv), '전체 완료', info.doneLabel, ...info.extra.csv, '마지막 저장'];
+    const lines = shown.map((r) => [r.student_no, r.student_name, ...info.parts.map((p) => p.count(r.state)), `${r.done_count}/${r.total_count || info.total}`, r.escaped ? 'O' : '', ...info.extra.cells(r.state), fmt(r.updated_at)]);
     const text = '﻿' + [head, ...lines].map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
@@ -62,7 +85,7 @@ export default function GameAdmin() {
     <section className="mt-12">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-2xl">
-          게임 기록 🗝️ ({shown.length}명)
+          게임 기록 🎮 ({shown.length}명)
         </h2>
         <div className="flex flex-wrap gap-2">
           {Object.keys(GAMES).length > 1 && (
@@ -94,11 +117,11 @@ export default function GameAdmin() {
               <tr>
                 <th className="p-2 text-left">학번</th>
                 <th className="p-2 text-left">이름</th>
-                {info.rooms.map((x, i) => (
-                  <th key={x} className="p-2">{i + 1}번 방</th>
+                {info.parts.map((p) => (
+                  <th key={p.head} className="p-2">{p.head}</th>
                 ))}
                 <th className="p-2">전체</th>
-                <th className="p-2">틀림/힌트</th>
+                <th className="p-2">{info.extra.head}</th>
                 <th className="p-2">마지막 저장</th>
                 <th className="p-2" />
               </tr>
@@ -112,15 +135,13 @@ export default function GameAdmin() {
                     {r.fail_count >= 10 && <span className="chip ml-1 bg-pink">잠김</span>}
                     {!r.pin_hash && <span className="chip ml-1 bg-butter">비번 새로 정함</span>}
                   </td>
-                  {info.rooms.map((x, i) => (
-                    <td key={x} className="p-2 text-center">{roomDone(r.state, i + 1)}/25</td>
+                  {info.parts.map((p) => (
+                    <td key={p.head} className="p-2 text-center">{p.count(r.state)}/{p.max}</td>
                   ))}
                   <td className="p-2 text-center font-jua">
-                    {r.done_count}/{r.total_count || 75} {r.escaped && '🎉'}
+                    {r.done_count}/{r.total_count || info.total} {r.escaped && '🎉'}
                   </td>
-                  <td className="p-2 text-center">
-                    {countOf(r.state?.wrong)} / {countOf(r.state?.helped)}
-                  </td>
+                  <td className="p-2 text-center">{info.extra.cells(r.state).join(' / ')}</td>
                   <td className="p-2 text-center text-ink/70">{fmt(r.updated_at)}</td>
                   <td className="whitespace-nowrap p-2 text-right">
                     <button onClick={() => resetPin(r)} className="mr-1 rounded-full border-2 border-ink bg-butter px-2 font-jua text-xs">비번 초기화</button>

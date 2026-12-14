@@ -362,7 +362,8 @@
                 "area": "문법",
                 "textbook": "",
                 "worksheet": "",
-                "video": ""
+                "video": "",
+                "game": "games/eumun-tamjeong/index.html"
               },
               {
                 "title": "국어의 문자 체계",
@@ -394,6 +395,26 @@
                 "video": "videos/hamkke-1nyeon.html"
               }
             ]
+          }
+        ]
+      },
+      "games": {
+        "2": [
+          {
+            "title": "음운 탐정 사무소",
+            "emoji": "🔎",
+            "desc": "사라진 소리의 범인을 찾아라! 현장에서 발음 단서를 모아 해석하고, 자음·단모음 체계표로 용의자를 제외한 뒤 결정적 증거와 함께 범인을 지목해요. 3개 챕터 31개 사건.",
+            "url": "games/eumun-tamjeong/index.html",
+            "chips": [
+              "음운의 뜻",
+              "자음 체계",
+              "단모음 체계"
+            ],
+            "unit": {
+              "no": 3,
+              "lesson": "국어의 음운 체계"
+            },
+            "time": "약 90분 (2차시)"
           }
         ]
       }
