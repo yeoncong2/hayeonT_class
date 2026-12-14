@@ -73,8 +73,9 @@ function ResultSlot({ url }) {
 // 아래쪽: 학년 탭으로 나눠 그 학년 결과물 칸 (readingPortfolio.grades[].url)
 const isFile = (url) => /\.(hwpx?|pdf|docx?|pptx?|xlsx?|zip)$/i.test(url);
 
-function FormSlot({ form }) {
-  const link = form.url?.trim();
+// 학년마다 양식이 다르면 forms[].byGrade {"3": 'worksheets/...'} 에 넣어요. 그 학년 탭에서만 그 파일이 열려요.
+function FormSlot({ form, grade }) {
+  const link = (form.byGrade?.[grade] ?? form.url)?.trim();
   if (!link) {
     return (
       <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/50 bg-white/70 px-3 py-3 text-center">
@@ -128,7 +129,7 @@ function ReadingPortfolio({ data, grades, grade, onGrade }) {
         <p className="mt-1 text-sm text-ink/80">{data.desc}</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           {data.forms.map((f) => (
-            <FormSlot key={f.label} form={f} />
+            <FormSlot key={f.label} form={f} grade={tab} />
           ))}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
