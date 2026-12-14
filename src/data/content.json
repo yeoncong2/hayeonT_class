@@ -677,10 +677,7 @@
       {
         "label": "독서감상문 양식",
         "emoji": "✍️",
-        "url": "",
-        "byGrade": {
-          "3": "worksheets/3학년 독서감상문 수행평가.hwp"
-        }
+        "url": "worksheets/3학년 독서감상문 수행평가.hwp"
       }
     ],
     "grades": [
