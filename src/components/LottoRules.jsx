@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Printer } from 'lucide-react';
 import SectionTitle from './SectionTitle';
 
 function Box({ tone, title, children, i = 0 }) {
@@ -65,6 +65,17 @@ export default function LottoRules({ lotto }) {
                 </li>
               ))}
             </ol>
+            {lotto.form?.url && (
+              <a
+                href={lotto.form.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-butter px-3 py-1 font-jua text-sm shadow-pop-sm transition hover:-translate-y-0.5"
+              >
+                <Printer size={15} strokeWidth={2.5} aria-hidden />
+                {lotto.form.label || '응모권 양식 보기'}
+              </a>
+            )}
             <p className="mt-4 rounded-xl border-2 border-dashed border-ink/50 bg-white/70 px-3 py-2 text-sm text-ink/80">{lotto.deadline}</p>
           </Box>
 
