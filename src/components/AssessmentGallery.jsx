@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronRight, Download, ExternalLink, FileText, Hourglass, Image as ImageIcon, Link2, Paperclip, Presentation, Table, Trophy } from 'lucide-react';
 import { TONE } from '../lib/colors';
@@ -97,13 +97,11 @@ function FormSlot({ form }) {
   );
 }
 
-function ReadingPortfolio({ data, grades, grade }) {
+function ReadingPortfolio({ data, grades, grade, onGrade }) {
   const tone = TONE[data.color] || TONE.sky;
-  // 위의 학년 필터를 고르면 그 학년 탭으로 맞춰 주고, 탭은 따로 눌러 바꿀 수 있어요.
-  const [tab, setTab] = useState(grade || data.grades[0]?.grade || 1);
-  useEffect(() => {
-    if (grade) setTab(grade);
-  }, [grade]);
+  // 왼쪽 학년 메뉴와 같은 학년을 보여 주고, 여기 탭을 눌러도 왼쪽 메뉴가 같이 바뀌어요.
+  const tab = grade;
+  const setTab = onGrade;
   const items = data.grades.map((x) => {
     const g = grades.find((y) => y.grade === x.grade);
     return { value: x.grade, label: g?.label || `${x.grade}학년`, tone: TONE[g?.color]?.bg || 'bg-white' };
@@ -144,6 +142,41 @@ function ReadingPortfolio({ data, grades, grade }) {
   );
 }
 
+// 왼쪽 학년 메뉴: 넓은 화면에서는 세로로, 휴대폰에서는 위쪽에 가로로 나란히 보여요.
+function GradeMenu({ grades, value, onChange, counts }) {
+  return (
+    <nav aria-label="학년 고르기" className="lg:sticky lg:top-20">
+      <p className="mb-2 hidden font-jua text-sm text-ink/70 lg:block">학년 고르기</p>
+      <div role="tablist" aria-orientation="vertical" className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
+        {grades.map((g) => {
+          const on = g.grade === value;
+          const tone = TONE[g.color] || TONE.sky;
+          return (
+            <button
+              key={g.grade}
+              role="tab"
+              aria-selected={on}
+              onClick={() => onChange(g.grade)}
+              className={`relative flex items-center justify-center gap-1.5 rounded-2xl border-2 border-ink px-2 py-2.5 font-jua text-lg transition-all sm:text-xl lg:justify-start lg:px-4 lg:py-4 ${
+                on ? `${tone.bg} -translate-y-0.5 shadow-pop lg:translate-x-1` : 'bg-white/80 text-ink/60 shadow-pop-sm hover:bg-white hover:text-ink'
+              }`}
+            >
+              <span className={`text-2xl transition-transform lg:text-3xl ${on ? 'scale-110' : 'grayscale-[40%]'}`} aria-hidden>
+                {g.emoji}
+              </span>
+              <span>{g.label}</span>
+              {counts[g.grade] > 0 && (
+                <span className={`ml-auto hidden rounded-full border-2 border-ink px-2 text-xs lg:inline ${on ? 'bg-white' : 'bg-cream'}`}>{counts[g.grade]}</span>
+              )}
+              {on && <span className={`absolute -right-[9px] top-1/2 hidden h-4 w-4 -translate-y-1/2 rotate-45 border-r-2 border-t-2 border-ink lg:block ${tone.bg}`} aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 const SEMESTERS = [
   { value: 1, label: '1학기', tone: 'bg-peach' },
   { value: 2, label: '2학기', tone: 'bg-sky' },
@@ -162,19 +195,25 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
   );
   const yearItems = useMemo(() => years.map((y, i) => ({ value: y, label: `${y}학년도`, tone: YEAR_TONES[i % YEAR_TONES.length] })), [years]);
   const [year, setYear] = useState(() => (years.includes(yearConf?.current) ? yearConf.current : years[0] ?? 2026));
-  const [grade, setGrade] = useState(0);
+  const [grade, setGrade] = useState(grades[0]?.grade || 1);
   const [semester, setSemester] = useState(2);
 
-  const gradeItems = useMemo(
-    () => [{ value: 0, label: '모든 학년', tone: 'bg-butter' }, ...grades.map((g) => ({ value: g.grade, label: g.label, tone: TONE[g.color].bg }))],
-    [grades]
-  );
   // semester 가 없는 예전 항목은 2학기로 봐요.
   const semOf = (t) => t.semester || 2;
   const list = useMemo(
-    () => tasks.filter((t) => yearOf(t) === year && semOf(t) === semester && (!grade || t.grade === grade)),
+    () => tasks.filter((t) => yearOf(t) === year && semOf(t) === semester && t.grade === grade),
     [tasks, year, grade, semester]
   );
+  // 학년 메뉴에 그 학년 수행평가 개수를 작게 보여 줘요.
+  const counts = useMemo(() => {
+    const c = {};
+    tasks.forEach((t) => {
+      if (yearOf(t) === year && semOf(t) === semester) c[t.grade] = (c[t.grade] || 0) + 1;
+    });
+    return c;
+  }, [tasks, year, semester]);
+  const cur = grades.find((g) => g.grade === grade);
+  const curTone = TONE[cur?.color] || TONE.sky;
 
   return (
     <section id="assessment" className="scroll-mt-16 px-4 py-14 sm:py-20">
@@ -184,16 +223,30 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
           tag="수행평가 전시관"
           tone="bg-mint"
           title="학년별 수행평가 🖼️"
-          desc="학년도와 학기, 학년을 골라 수행평가를 살펴봐요. 관련 단원을 누르면 그 단원 자료로 바로 갈 수 있고, 결과물 칸을 누르면 결과물을 올리고 친구들 작품도 볼 수 있는 곳이 열려요."
+          desc="학년도와 학기를 고르고, 학년 메뉴(넓은 화면은 왼쪽)에서 학년을 골라 수행평가를 살펴봐요. 관련 단원을 누르면 그 단원 자료로 바로 갈 수 있고, 결과물 칸을 누르면 결과물을 올리고 친구들 작품도 볼 수 있는 곳이 열려요."
         >
           <div className="mt-2 flex flex-wrap gap-3">
             <Filter items={yearItems} value={year} onChange={setYear} label="학년도" id="galleryYearPill" />
             <Filter items={SEMESTERS} value={semester} onChange={setSemester} label="학기" id="gallerySemesterPill" />
-            <Filter items={gradeItems} value={grade} onChange={setGrade} label="학년" id="galleryGradePill" />
           </div>
         </SectionTitle>
 
-        {reading && yearOf(reading) === year && <ReadingPortfolio data={reading} grades={grades} grade={grade} />}
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8">
+          <div className="shrink-0 lg:w-44">
+            <GradeMenu grades={grades} value={grade} onChange={setGrade} counts={counts} />
+          </div>
+
+          <div className={`min-w-0 flex-1 rounded-3xl border-2 border-ink p-3 sm:p-5 ${curTone.soft}`}>
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              <span className={`rounded-full border-2 border-ink px-4 py-1 font-jua text-xl shadow-pop-sm sm:text-2xl ${curTone.bg}`}>
+                {cur?.emoji} {cur?.label} 수행평가
+              </span>
+              <span className="text-sm text-ink/70">
+                {year}학년도 {semester}학기
+              </span>
+            </div>
+
+        {reading && yearOf(reading) === year && <ReadingPortfolio data={reading} grades={grades} grade={grade} onGrade={setGrade} />}
 
         {list.length === 0 && (
           <motion.div
@@ -203,12 +256,12 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
             className="card mx-auto flex max-w-md flex-col items-center gap-2 px-6 py-10 text-center"
           >
             <span className="text-5xl" aria-hidden>🌱</span>
-            <p className="font-jua text-xl">{year}학년도 {semester}학기 수행평가는 곧 채워져요</p>
+            <p className="font-jua text-xl">{year}학년도 {semester}학기 {grade}학년 수행평가는 곧 채워져요</p>
             <p className="text-sm text-ink/70">조금만 기다려 주세요!</p>
           </motion.div>
         )}
 
-        <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {list.map((t, i) => {
               const tone = TONE[t.color] || TONE.sky;
@@ -259,6 +312,8 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
             })}
           </AnimatePresence>
         </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );
