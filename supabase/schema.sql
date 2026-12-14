@@ -120,3 +120,110 @@ create policy "teacher manage answers" on public.question_answers
 
 grant select, insert on public.question_answers to anon, authenticated;
 grant delete on public.question_answers to authenticated;
+
+-- 7) 게임 기록 (예: 1학년 2학기 문법 게임 "사라진 문법 열쇠") ---------------
+-- 학생은 로그인 없이 학번 + 이름 + 비밀번호 4자리로 들어와요. 다른 기기에서도 이어서 할 수 있어요.
+-- 학생(anon)은 표를 직접 읽거나 쓸 수 없고, 아래 두 함수로만 자기 기록을 불러오고 저장해요.
+-- 선생님(#admin 로그인)은 모든 기록을 보고, 비밀번호 초기화·삭제를 할 수 있어요.
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.game_progress (
+  game         text not null check (game ~ '^[a-z0-9-]{1,40}$'),
+  student_no   text not null check (student_no ~ '^[1-3][0-9]{4}$'),         -- 학번 5자리, 예: 10305
+  student_name text not null check (char_length(btrim(student_name)) between 1 and 10 and student_name !~ '[<>]'),
+  pin_hash     text,                                                           -- 비어 있으면 다음 접속 때 새 비밀번호를 정해요
+  fail_count   integer not null default 0,
+  state        jsonb not null default '{}'::jsonb check (pg_column_size(state) < 100000),
+  done_count   integer not null default 0,
+  total_count  integer not null default 0,
+  escaped      boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  primary key (game, student_no)
+);
+
+alter table public.game_progress enable row level security;
+
+drop policy if exists "teacher read games" on public.game_progress;
+create policy "teacher read games" on public.game_progress
+  for select to authenticated using (true);
+drop policy if exists "teacher update games" on public.game_progress;
+create policy "teacher update games" on public.game_progress
+  for update to authenticated using (true) with check (true);
+drop policy if exists "teacher delete games" on public.game_progress;
+create policy "teacher delete games" on public.game_progress
+  for delete to authenticated using (true);
+
+revoke all on public.game_progress from anon;
+grant select, update, delete on public.game_progress to authenticated;
+
+-- 불러오기: 처음이면 새로 만들고, 비밀번호가 맞으면 저장된 기록을 돌려줘요.
+-- 비밀번호를 10번 틀리면 잠겨요. 선생님이 #admin 에서 비밀번호를 초기화하면 풀려요.
+create or replace function public.game_load(p_game text, p_no text, p_name text, p_pin text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare r public.game_progress;
+begin
+  if p_pin is null or p_pin !~ '^[0-9]{4}$' then
+    return jsonb_build_object('status', 'bad_pin');
+  end if;
+  select * into r from public.game_progress where game = p_game and student_no = p_no for update;
+  if not found then
+    insert into public.game_progress (game, student_no, student_name, pin_hash)
+    values (p_game, p_no, btrim(p_name), crypt(p_pin, gen_salt('bf')));
+    return jsonb_build_object('status', 'new');
+  end if;
+  if r.pin_hash is null then
+    update public.game_progress
+       set pin_hash = crypt(p_pin, gen_salt('bf')), fail_count = 0, student_name = btrim(p_name)
+     where game = p_game and student_no = p_no;
+    return jsonb_build_object('status', 'ok', 'state', r.state, 'pin_reset', true);
+  end if;
+  if r.fail_count >= 10 then
+    return jsonb_build_object('status', 'locked');
+  end if;
+  if r.pin_hash <> crypt(p_pin, r.pin_hash) then
+    update public.game_progress set fail_count = fail_count + 1 where game = p_game and student_no = p_no;
+    return jsonb_build_object('status', 'wrong_pin');
+  end if;
+  update public.game_progress set fail_count = 0, student_name = btrim(p_name)
+   where game = p_game and student_no = p_no;
+  return jsonb_build_object('status', 'ok', 'state', r.state);
+end;
+$$;
+
+-- 저장하기: 비밀번호가 맞을 때만 자기 기록을 덮어써요.
+create or replace function public.game_save(p_game text, p_no text, p_pin text, p_state jsonb,
+                                            p_done integer, p_total integer, p_escaped boolean)
+returns text
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare r public.game_progress;
+begin
+  select * into r from public.game_progress where game = p_game and student_no = p_no;
+  if not found then return 'missing'; end if;
+  if r.pin_hash is null or r.fail_count >= 10 or r.pin_hash <> crypt(coalesce(p_pin, ''), r.pin_hash) then
+    return 'wrong_pin';
+  end if;
+  update public.game_progress
+     set state = coalesce(p_state, '{}'::jsonb),
+         done_count = greatest(coalesce(p_done, 0), 0),
+         total_count = greatest(coalesce(p_total, 0), 0),
+         escaped = coalesce(p_escaped, false),
+         updated_at = now()
+   where game = p_game and student_no = p_no;
+  return 'ok';
+end;
+$$;
+
+revoke all on function public.game_load(text, text, text, text) from public;
+revoke all on function public.game_save(text, text, text, jsonb, integer, integer, boolean) from public;
+grant execute on function public.game_load(text, text, text, text) to anon, authenticated;
+grant execute on function public.game_save(text, text, text, jsonb, integer, integer, boolean) to anon, authenticated;
+
+notify pgrst, 'reload schema';

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, FileText, ChevronRight, PackageOpen, Clapperboard } from 'lucide-react';
+import { BookOpen, FileText, ChevronRight, PackageOpen, Clapperboard, Gamepad2, Cloud } from 'lucide-react';
 import { TONE, UNIT_TONES, AREA_TONE } from '../lib/colors';
 import SectionTitle from './SectionTitle';
 import Modal from './Modal';
@@ -25,6 +25,61 @@ function LinkButton({ href, icon: Icon, label, className, onMissing }) {
   );
 }
 
+// 학년·학기별 게임 칸 (content.json 의 grades[].games["1"|"2"])
+function GameShelf({ games, grade, semester, onOpen }) {
+  if (!games?.length) return null;
+  return (
+    <div className="mt-12">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <span className="chip -rotate-2 bg-lilac px-3 py-1 text-sm shadow-pop-sm">
+          <Gamepad2 size={14} /> <span className="font-jua">문법 게임</span>
+        </span>
+        <h3 className="text-2xl">
+          {grade}학년 {semester}학기 놀면서 복습해요
+        </h3>
+      </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        {games.map((gm, i) => (
+          <motion.article
+            key={gm.url}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + i * 0.07, type: 'spring', stiffness: 260, damping: 22 }}
+            className="card flex flex-col overflow-hidden sm:flex-row"
+          >
+            <div className="stripes grid place-items-center border-b-2 border-ink bg-lilac px-6 py-5 sm:border-b-0 sm:border-r-2">
+              <motion.span className="text-6xl" animate={{ rotate: [0, -10, 10, 0] }} transition={{ repeat: Infinity, duration: 2.4, repeatDelay: 1.2 }}>
+                {gm.emoji || '🎮'}
+              </motion.span>
+            </div>
+            <div className="flex flex-1 flex-col gap-2 p-4">
+              <h4 className="text-2xl leading-snug">{gm.title}</h4>
+              <p className="text-sm text-ink/80">{gm.desc}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {(gm.chips || []).map((c) => (
+                  <span key={c} className="chip bg-white">{c}</span>
+                ))}
+                {gm.time && <span className="chip bg-butter">⏱ {gm.time}</span>}
+              </div>
+              {gm.unit && (
+                <button onClick={() => onOpen(gm.unit.no)} className="self-start font-jua text-sm text-ink/80 underline decoration-2 underline-offset-2">
+                  관련 단원: {gm.unit.no}단원{gm.unit.lesson ? ` · ${gm.unit.lesson}` : ''}
+                </button>
+              )}
+              <p className="flex items-center gap-1.5 text-xs text-ink/70">
+                <Cloud size={14} /> 학번·이름·비밀번호 4자리로 들어오면 다른 기기에서도 이어서 할 수 있어요.
+              </p>
+              <a href={gm.url} target="_blank" rel="noreferrer" className="btn mt-1 self-start bg-lilac px-4 py-2">
+                <Gamepad2 size={18} strokeWidth={2.5} /> 게임 시작하기
+              </a>
+            </div>
+          </motion.article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
   return (
     <Modal
@@ -38,7 +93,7 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
       {unit && (
         <>
           <p className="mb-4 text-sm text-ink/80">
-            {grade}학년 {semester}학기 · 소단원을 골라 교과서 자료, 활동지, 동기 유발 영상 자료를 열어 보세요.
+            {grade}학년 {semester}학기 · 소단원을 골라 교과서 자료, 활동지, 동기 유발 영상 자료{unit.lessons.some((l) => l.game) ? ', 문법 게임' : ''}을 열어 보세요.
           </p>
           <ol className="space-y-3">
             {unit.lessons.map((l, i) => {
@@ -60,6 +115,7 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
                     <LinkButton href={l.textbook} icon={BookOpen} label="교과서 자료" className="bg-sky" onMissing={() => notify('📘 교과서 자료를 준비하고 있어요!')} />
                     <LinkButton href={l.worksheet} icon={FileText} label="활동지" className="bg-butter" onMissing={() => notify('📝 활동지를 준비하고 있어요!')} />
                     <LinkButton href={l.video} icon={Clapperboard} label="동기 유발 영상 자료" className="bg-pink" onMissing={() => notify('🎬 동기 유발 영상 자료를 준비하고 있어요!')} />
+                    {l.game && <LinkButton href={l.game} icon={Gamepad2} label="문법 게임" className="bg-lilac" />}
                   </div>
                 </motion.li>
               );
@@ -175,6 +231,8 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
             })}
           </motion.div>
         </AnimatePresence>
+
+        <GameShelf games={g.games?.[semester]} grade={g.grade} semester={semester} onOpen={onOpen} />
       </div>
 
       <UnitModal
