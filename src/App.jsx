@@ -77,7 +77,7 @@ function Site() {
           onOpen={setOpenNo}
           notify={notify}
         />
-        <AssessmentGallery tasks={content.tasks} years={content.years} grades={content.grades} onUnit={showUnit} />
+        <AssessmentGallery tasks={content.tasks} years={content.years} grades={content.grades} reading={content.readingPortfolio} onUnit={showUnit} />
         <LottoRules lotto={content.lotto} />
       </main>
       <Footer title={content.site.title} questions={content.questions} live={live} />

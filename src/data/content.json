@@ -594,22 +594,6 @@
       "url": ""
     },
     {
-      "id": "g1-reading",
-      "year": 2026,
-      "grade": 1,
-      "semester": 2,
-      "emoji": "📚",
-      "color": "sky",
-      "title": "독서 성장 포트폴리오",
-      "units": [
-        {
-          "label": "전체 단원"
-        }
-      ],
-      "desc": "한 해 동안 읽은 책과 생각의 변화를 차곡차곡 모아 나의 독서 성장 과정을 보여 줘요.",
-      "url": ""
-    },
-    {
       "id": "g2-hunmin",
       "year": 2026,
       "grade": 2,
@@ -646,22 +630,6 @@
       "url": ""
     },
     {
-      "id": "g2-reading",
-      "year": 2026,
-      "grade": 2,
-      "semester": 2,
-      "emoji": "📚",
-      "color": "sky",
-      "title": "독서 성장 포트폴리오",
-      "units": [
-        {
-          "label": "전체 단원"
-        }
-      ],
-      "desc": "한 해 동안 읽은 책과 생각의 변화를 차곡차곡 모아 나의 독서 성장 과정을 보여 줘요.",
-      "url": ""
-    },
-    {
       "id": "g3-era",
       "year": 2026,
       "grade": 3,
@@ -692,24 +660,41 @@
       ],
       "desc": "쟁점에 대한 내 입장을 정하고, 타당한 근거로 설득하는 글을 써요.",
       "url": ""
-    },
-    {
-      "id": "g3-reading",
-      "year": 2026,
-      "grade": 3,
-      "semester": 2,
-      "emoji": "📚",
-      "color": "sky",
-      "title": "독서 성장 포트폴리오",
-      "units": [
-        {
-          "label": "전체 단원"
-        }
-      ],
-      "desc": "한 해 동안 읽은 책과 생각의 변화를 차곡차곡 모아 나의 독서 성장 과정을 보여 줘요.",
-      "url": ""
     }
   ],
+  "readingPortfolio": {
+    "year": 2026,
+    "emoji": "📚",
+    "color": "sky",
+    "title": "독서 성장 포트폴리오",
+    "desc": "한 해 동안 읽은 책과 생각의 변화를 차곡차곡 모아 나의 독서 성장 과정을 보여 줘요.",
+    "forms": [
+      {
+        "label": "독서 일지 양식",
+        "emoji": "📒",
+        "url": ""
+      },
+      {
+        "label": "독서감상문 양식",
+        "emoji": "✍️",
+        "url": ""
+      }
+    ],
+    "grades": [
+      {
+        "grade": 1,
+        "url": ""
+      },
+      {
+        "grade": 2,
+        "url": ""
+      },
+      {
+        "grade": 3,
+        "url": ""
+      }
+    ]
+  },
   "assessments": [],
   "questions": [
     "내가 요즘 가장 자주 쓰는 말은 무엇인가요? 그 말은 나를 어떻게 보여 줄까요?",

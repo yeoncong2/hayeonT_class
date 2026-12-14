@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, ExternalLink, FileText, Hourglass, Image as ImageIcon, Link2, Paperclip, Presentation, Table, Trophy } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, ExternalLink, FileText, Hourglass, Image as ImageIcon, Link2, Paperclip, Presentation, Table, Trophy } from 'lucide-react';
 import { TONE } from '../lib/colors';
 import SectionTitle from './SectionTitle';
 
@@ -67,6 +67,83 @@ function ResultSlot({ url }) {
   );
 }
 
+
+// 1~3학년 공통 독서 성장 포트폴리오 칸.
+// 위쪽: 독서 일지·독서감상문 양식 (content.json readingPortfolio.forms 의 url 에 링크나 'worksheets/파일이름' 을 넣으면 열려요)
+// 아래쪽: 학년 탭으로 나눠 그 학년 결과물 칸 (readingPortfolio.grades[].url)
+const isFile = (url) => /\.(hwpx?|pdf|docx?|pptx?|xlsx?|zip)$/i.test(url);
+
+function FormSlot({ form }) {
+  const link = form.url?.trim();
+  if (!link) {
+    return (
+      <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/50 bg-white/70 px-3 py-3 text-center">
+        <span aria-hidden>{form.emoji}</span>
+        <span className="font-jua text-ink">{form.label}</span>
+        <span className="text-sm text-ink/70">준비 중</span>
+      </div>
+    );
+  }
+  const file = isFile(link) && !/^https?:/i.test(link);
+  return (
+    <a
+      href={link}
+      {...(file ? { download: '' } : { target: '_blank', rel: 'noopener noreferrer' })}
+      className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-butter px-3 py-3 font-jua text-lg shadow-pop-sm transition-transform hover:-translate-y-0.5"
+    >
+      <span aria-hidden>{form.emoji}</span> {form.label}
+      {file ? <Download size={16} strokeWidth={2.5} /> : <ExternalLink size={16} strokeWidth={2.5} />}
+    </a>
+  );
+}
+
+function ReadingPortfolio({ data, grades, grade }) {
+  const tone = TONE[data.color] || TONE.sky;
+  // 위의 학년 필터를 고르면 그 학년 탭으로 맞춰 주고, 탭은 따로 눌러 바꿀 수 있어요.
+  const [tab, setTab] = useState(grade || data.grades[0]?.grade || 1);
+  useEffect(() => {
+    if (grade) setTab(grade);
+  }, [grade]);
+  const items = data.grades.map((x) => {
+    const g = grades.find((y) => y.grade === x.grade);
+    return { value: x.grade, label: g?.label || `${x.grade}학년`, tone: TONE[g?.color]?.bg || 'bg-white' };
+  });
+  const cur = data.grades.find((x) => x.grade === tab);
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="card mb-8 flex flex-col gap-4 p-3 sm:flex-row"
+    >
+      <div className={`dots relative grid aspect-[16/9] shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-ink sm:aspect-auto sm:w-64 ${tone.bg}`}>
+        <span className="absolute left-1/2 top-1 h-5 w-16 -translate-x-1/2 -rotate-3 rounded-sm bg-white/70" aria-hidden />
+        <motion.span className="text-6xl drop-shadow-[3px_3px_0_#3D3552]" whileHover={{ scale: 1.15, rotate: 8 }}>
+          {data.emoji}
+        </motion.span>
+        <span className="chip absolute bottom-2 left-2 bg-butter">1~3학년 공통 · 1년 내내</span>
+      </div>
+      <div className="flex flex-1 flex-col px-2 pb-1 pt-2">
+        <h3 className="flex items-center gap-2 text-2xl leading-snug">
+          <BookOpen size={22} strokeWidth={2.5} /> {data.title}
+        </h3>
+        <p className="mt-1 text-sm text-ink/80">{data.desc}</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          {data.forms.map((f) => (
+            <FormSlot key={f.label} form={f} />
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Filter items={items} value={tab} onChange={setTab} label="독서 포트폴리오 학년" id="readingGradePill" />
+        </div>
+        <div className="mt-3">
+          <ResultSlot url={cur?.url} />
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 const SEMESTERS = [
   { value: 1, label: '1학기', tone: 'bg-peach' },
   { value: 2, label: '2학기', tone: 'bg-sky' },
@@ -76,11 +153,11 @@ const SEMESTERS = [
 const yearOf = (t) => t.year || 2026;
 const YEAR_TONES = ['bg-lilac', 'bg-mint', 'bg-peach', 'bg-butter'];
 
-export default function AssessmentGallery({ tasks, grades, years: yearConf, onUnit }) {
+export default function AssessmentGallery({ tasks, grades, years: yearConf, reading, onUnit }) {
   // 학년도 탭: content.json 의 years.list 와 tasks 에 있는 year 를 모아 최신 학년도부터 보여 줘요.
   // 처음 열리는 탭은 years.current(올해 학년도)이고, 없으면 가장 최신 학년도예요.
   const years = useMemo(
-    () => [...new Set([...(yearConf?.list || []), ...tasks.map(yearOf)])].sort((a, b) => b - a),
+    () => [...new Set([...(yearConf?.list || []), ...tasks.map(yearOf), ...(reading ? [yearOf(reading)] : [])])].sort((a, b) => b - a),
     [tasks, yearConf]
   );
   const yearItems = useMemo(() => years.map((y, i) => ({ value: y, label: `${y}학년도`, tone: YEAR_TONES[i % YEAR_TONES.length] })), [years]);
@@ -115,6 +192,8 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, onUn
             <Filter items={gradeItems} value={grade} onChange={setGrade} label="학년" id="galleryGradePill" />
           </div>
         </SectionTitle>
+
+        {reading && yearOf(reading) === year && <ReadingPortfolio data={reading} grades={grades} grade={grade} />}
 
         {list.length === 0 && (
           <motion.div
