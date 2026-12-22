@@ -20,8 +20,12 @@ function LinkButton({ href, icon: Icon, label, className, onMissing }) {
     );
   }
   return (
-    <button onClick={onMissing} className={`btn px-3 py-1.5 text-sm opacity-80 ${className}`}>
+    <button
+      onClick={onMissing}
+      className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink/40 bg-white px-3 py-1.5 font-jua text-sm text-ink/50"
+    >
       <Icon size={16} strokeWidth={2.5} /> {label}
+      <span className="rounded-full bg-ink/10 px-1.5 text-xs">준비 중</span>
     </button>
   );
 }
@@ -128,6 +132,52 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
   );
 }
 
+// 소단원마다 자료가 있는지 작은 칸으로 보여 줘요. 있으면 색칠, 없으면 점선 빈칸.
+const KINDS = [
+  { key: 'textbook', label: '자료', icon: BookOpen, on: 'bg-sky' },
+  { key: 'worksheet', label: '활동지', icon: FileText, on: 'bg-butter' },
+  { key: 'video', label: '영상', icon: Clapperboard, on: 'bg-pink' },
+];
+
+function StatusBoxes({ lesson }) {
+  return (
+    <span className="ml-auto flex shrink-0 gap-1">
+      {KINDS.map(({ key, label, icon: Icon, on }) => {
+        const has = !!lesson[key];
+        return (
+          <span
+            key={key}
+            title={`${label} ${has ? '있음' : '준비 중'}`}
+            aria-label={`${label} ${has ? '있음' : '준비 중'}`}
+            className={`grid h-6 w-6 place-items-center rounded-md border-2 ${has ? `border-ink ${on} text-ink` : 'border-dashed border-ink/35 bg-white text-ink/25'}`}
+          >
+            <Icon size={13} strokeWidth={2.5} />
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function StatusLegend() {
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border-2 border-ink/20 bg-white/70 px-3 py-2 text-sm text-ink/80">
+      <span className="font-jua text-ink">자료 표시</span>
+      {KINDS.map(({ key, label, icon: Icon, on }) => (
+        <span key={key} className="inline-flex items-center gap-1">
+          <span className={`grid h-5 w-5 place-items-center rounded-md border-2 border-ink ${on}`}>
+            <Icon size={11} strokeWidth={2.5} />
+          </span>
+          {label}
+        </span>
+      ))}
+      <span className="inline-flex items-center gap-1">
+        <span className="h-5 w-5 rounded-md border-2 border-dashed border-ink/35 bg-white" /> 준비 중
+      </span>
+    </div>
+  );
+}
+
 const SEM_ITEMS = [
   { value: '1', label: '1학기', emoji: '🌸', tone: 'peach' },
   { value: '2', label: '2학기', emoji: '🍁', tone: 'sky' },
@@ -164,9 +214,10 @@ function UnitCard({ u, i, empty, onClick }) {
         ) : (
           <ol className="flex-1 space-y-1.5 text-base leading-snug">
             {u.lessons.map((l, j) => (
-              <li key={l.title} className="flex items-baseline gap-2">
+              <li key={l.title} className="flex items-center gap-2">
                 <span className="w-6 shrink-0 font-jua text-ink/60">({j + 1})</span>
-                <span>{l.title}</span>
+                <span className="min-w-0">{l.title}</span>
+                <StatusBoxes lesson={l} />
               </li>
             ))}
           </ol>
@@ -214,6 +265,8 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
               </span>
               <span className="text-sm text-ink/80">국어 {g.grade}-{semester} · 미래엔(신유식) · {units.length}개 단원</span>
             </div>
+
+            {g.ready && units.some((u) => u.lessons.length) && <StatusLegend />}
 
             <AnimatePresence mode="wait">
               <motion.div
