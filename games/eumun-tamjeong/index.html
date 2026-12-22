@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>음운 탐정 사무소</title>
+<meta name="claude:search" content="중학교 국어 ‘국어의 음운 체계’를 복습하는 탐정 추리 게임. 사건 현장을 조사해 발음 단서를 해석하고, 자음·모음 용의자를 체계표와 대조해 제외한 뒤, 결정적 증거와 함께 범인을 지목한다. 코르크 보드와 서류철, 스탠드 불빛이 있는 밤의 탐정 사무소 분위기. 음운 탐정, 국어 문법 게임, 자음 체계표·단모음 체계표 학습.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#121826;--wall:#1c2538;--wall2:#27324b;--line:#34415e;--paper:#f4e8cb;--paper2:#e8d6aa;--ink:#2a2017;--ink2:#5d4b37;--teal:#1f8a84;--teal2:#5fe0cf;--lamp:#ffd46b;--red:#c8453a;--cork:#b07c45;--wood:#6b4427;--txt:#f2ead8;--muted:#b3bdd0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-wrap:break-word;background:var(--night) radial-gradient(90% 60% at 85% -10%,rgba(255,212,107,.10),transparent 60%);color:var(--txt);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.btn,.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400;line-height:1.2;margin:0}
+p{margin:0}
+.jm{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:1.12em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-memo" viewBox="0 0 64 64"><path d="M10 8h44v36L42 56H10z" fill="#f7df7a"/><path d="M42 56V44h12z" fill="#d6b64a"/><path d="M17 20h30M17 28h30M17 36h20" stroke="#8a6d2a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="9" r="4.5" fill="#c8453a"/></symbol>
+<symbol id="i-lab" viewBox="0 0 64 64"><rect x="10" y="8" width="44" height="52" rx="5" fill="#8a5a33"/><rect x="15" y="14" width="34" height="42" rx="2" fill="#fbf4e2"/><rect x="24" y="4" width="16" height="10" rx="3" fill="#a5b1c0"/><path d="M19 22h26" stroke="#c9b48a" stroke-width="3" stroke-linecap="round"/><path d="M19 38h5l3-9 5 18 4-14 3 5h6" fill="none" stroke="#1f8a84" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-mouth" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="4" fill="#fbf4e2" stroke="#c9b48a" stroke-width="2"/><path d="M42 15c-11 0-17 5-19 12l-6 4 5 3-3 4 4 2c0 6 4 9 10 9" fill="none" stroke="#5d4b37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 38c6-8 16-10 24-6" fill="none" stroke="#e07a73" stroke-width="6" stroke-linecap="round"/><path d="M31 26c8-6 17-6 22 0" fill="none" stroke="#5d4b37" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+<symbol id="i-photo" viewBox="0 0 64 64"><g transform="rotate(-6 32 32)"><rect x="9" y="7" width="46" height="52" rx="2" fill="#fff"/><rect x="14" y="12" width="36" height="33" fill="#2c3550"/><path d="M20 29c6-6 18-6 24 0-6 7-18 7-24 0z" fill="#e8838a"/><path d="M20 29h24" stroke="#8b3a44" stroke-width="2"/></g></symbol>
+<symbol id="i-tissue" viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="22" rx="4" fill="#1f8a84"/><rect x="10" y="34" width="44" height="6" rx="2" fill="#5fe0cf" opacity=".6"/><path d="M26 36c-2-10 6-14 2-26 10 4 14 12 10 26z" fill="#fff"/><path d="M44 14c4 2 6 6 5 10M49 9c5 3 8 8 7 14" fill="none" stroke="#9fd8f0" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="i-mirror" viewBox="0 0 64 64"><rect x="27" y="40" width="8" height="21" rx="3" fill="#8a5a33" transform="rotate(-18 31 50)"/><circle cx="30" cy="25" r="20" fill="#c9a24a"/><circle cx="30" cy="25" r="15.5" fill="#cfe7f0"/><path d="M20 19l8-6M19 27l14-12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></symbol>
+<symbol id="i-sign" viewBox="0 0 64 64"><path d="M20 44l-6 16M44 44l6 16" stroke="#6b4427" stroke-width="4" stroke-linecap="round"/><rect x="6" y="10" width="52" height="36" rx="4" fill="#7a5130"/><rect x="11" y="15" width="42" height="26" rx="2" fill="#f4e8cb"/><path d="M16 23h32M16 31h24" stroke="#5d4b37" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-letter" viewBox="0 0 64 64"><rect x="6" y="16" width="52" height="34" rx="3" fill="#efdcb2"/><path d="M6 18l26 18 26-18" fill="none" stroke="#b99a62" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="#c8453a"/></symbol>
+<symbol id="i-report" viewBox="0 0 64 64"><path d="M12 6h30l10 10v42H12z" fill="#fbf4e2" stroke="#c9b48a" stroke-width="2"/><path d="M42 6v10h10" fill="#e8d6aa"/><path d="M18 22h20M18 30h26M18 38h12" stroke="#9c8a6a" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="46" r="9" fill="none" stroke="#c8453a" stroke-width="3"/><path d="M38 43.5c0-3 6-3 6 0s-3 2-3 4.5M41 51v.5" stroke="#c8453a" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M17 49c3-3 6 2 10-1" stroke="#7fa7c9" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-card" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="5" fill="#fbf4e2" stroke="#c9b48a" stroke-width="2"/><path d="M18 31v-5c0-4 3-6 6-6M18 26h6v6h-6zM32 31v-5c0-4 3-6 6-6M32 26h6v6h-6z" fill="#1f8a84" stroke="#1f8a84" stroke-width="2" stroke-linejoin="round"/><path d="M18 42h28" stroke="#9c8a6a" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-id" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="5" fill="#e9f3f1" stroke="#1f8a84" stroke-width="2"/><path d="M6 19a5 5 0 0 1 5-5h42a5 5 0 0 1 5 5v2H6z" fill="#1f8a84"/><rect x="11" y="25" width="15" height="19" rx="2" fill="#4b3a3d"/><path d="M32 28h20M32 35h16M32 42h18" stroke="#5b6b7a" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-table" viewBox="0 0 64 64"><path d="M8 8h48v34l-6 4-5-4-6 5-5-4-6 5-5-4-6 4-5-4-4 3z" fill="#fbf4e2" stroke="#c9b48a" stroke-width="2"/><path d="M8 18h48M8 29h48M22 8v36M36 8v37M50 8v35" stroke="#c9b48a" stroke-width="2"/><rect x="23" y="19" width="12" height="9" fill="#5fe0cf" opacity=".55"/></symbol>
+<symbol id="d-plant" viewBox="0 0 64 64"><path d="M20 40h24l-3 20H23z" fill="#b86b45"/><path d="M32 40c-2-10-12-14-18-12 4 6 10 10 18 12zM32 40c2-12 12-18 20-16-4 8-12 14-20 16zM32 40c0-10 2-20 0-28-5 8-5 18 0 28z" fill="#5c9a5a"/></symbol>
+<symbol id="d-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#6b4427"/><circle cx="32" cy="32" r="19" fill="#f4e8cb"/><path d="M32 32V19M32 32l9 5" stroke="#2a2017" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="d-mug" viewBox="0 0 64 64"><path d="M16 26h28v24a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="#5fa5a0"/><path d="M44 31h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#5fa5a0" stroke-width="4"/><path d="M24 20c-2-4 2-6 0-10M32 20c-2-4 2-6 0-10" stroke="#c9d3e0" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="d-books" viewBox="0 0 64 64"><rect x="8" y="44" width="48" height="10" rx="2" fill="#1f6a74"/><rect x="12" y="34" width="42" height="10" rx="2" fill="#a84a3d"/><rect x="10" y="24" width="40" height="10" rx="2" fill="#d6b26a"/></symbol>
+<symbol id="d-globe" viewBox="0 0 64 64"><path d="M22 58h20M32 50v8" stroke="#6b4427" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="28" r="20" fill="#3f7fa8"/><path d="M20 20c6 2 8 8 4 12s2 10 8 10M38 12c-2 6 4 8 8 6" fill="none" stroke="#9bd18e" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="d-frame" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="2" fill="#8a5a33"/><rect x="13" y="17" width="38" height="30" fill="#25304a"/><path d="M13 47l12-14 8 8 6-6 12 12z" fill="#5fa5a0"/><circle cx="42" cy="25" r="4" fill="#ffd46b"/></symbol>
+<g id="eyes"><ellipse cx="25" cy="31" rx="4" ry="4.6" fill="#fff"/><ellipse cx="39" cy="31" rx="4" ry="4.6" fill="#fff"/><circle cx="25.8" cy="32" r="2.1" fill="#16131a"/><circle cx="39.8" cy="32" r="2.1" fill="#16131a"/><path d="M27 40c3 3 7 3 10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
+<symbol id="b0" viewBox="0 0 64 64"><path d="M32 8c14 0 22 10 22 25s-9 25-22 25S10 48 10 33 18 8 32 8z" fill="currentColor"/><path d="M10 34l-6-8M54 34l6-8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><use href="#eyes"/></symbol>
+<symbol id="b1" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="44" rx="10" fill="currentColor"/><path d="M12 36l-7-7M52 36l7-7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><use href="#eyes"/></symbol>
+<symbol id="b2" viewBox="0 0 64 64"><path d="M32 6c4 0 7 4 10 10l12 28c3 8-2 13-10 13H20c-8 0-13-5-10-13l12-28c3-6 6-10 10-10z" fill="currentColor"/><path d="M14 38l-8-6M50 38l8-6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><use href="#eyes"/></symbol>
+<symbol id="b3" viewBox="0 0 64 64"><path d="M32 6l6 9 10-4-1 11 10 4-6 9 6 9-10 4 1 11-10-4-6 9-6-9-10 4 1-11-10-4 6-9-6-9 10-4-1-11 10 4z" fill="currentColor"/><use href="#eyes"/></symbol>
+<symbol id="helper" viewBox="0 0 64 64"><path d="M32 16c13 0 21 9 21 22s-8 20-21 20S11 51 11 38s8-22 21-22z" fill="#1f8a84"/><path d="M12 20c4-10 36-10 40 0l-4 4H16z" fill="#c9a46a"/><path d="M18 16c2-8 26-8 28 0" fill="#d9b67c"/><path d="M14 23h36" stroke="#8a6d3f" stroke-width="2"/><ellipse cx="25" cy="36" rx="3.6" ry="4.2" fill="#fff"/><ellipse cx="39" cy="36" rx="3.6" ry="4.2" fill="#fff"/><circle cx="25.6" cy="37" r="1.9" fill="#111"/><circle cx="39.6" cy="37" r="1.9" fill="#111"/><path d="M27 45c3 2.5 7 2.5 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+
+<!-- ───────── 시작 화면 ───────── -->
+<style>
+.screen{display:none}.screen.on{display:block}
+.band{padding:clamp(16px,3vw,40px) max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;border-radius:999px;border:2px solid var(--teal2);background:var(--teal);color:#effffb;font-size:18px;cursor:pointer;box-shadow:0 0 0 3px rgba(95,224,207,.14),0 6px 14px rgba(0,0,0,.3);text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}
+.btn.big{font-size:22px;padding:10px 30px;min-height:54px}
+.btn.sm{font-size:16px;padding:6px 14px;min-height:44px}
+.btn.ghost{background:transparent;border-color:rgba(242,234,216,.45);color:var(--txt);box-shadow:none}
+.btn.ghost.dark{border-color:#b9a477;color:var(--ink)}
+.btn.warn{background:var(--red);border-color:#f3a094}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+#start .hero{position:relative;max-width:1240px;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55);border:2px solid var(--line)}
+#start .key{display:block;width:100%;height:auto}
+#start .plate{position:absolute;background:rgba(18,24,38,.97);border:2px solid rgba(95,224,207,.65);border-radius:18px;box-shadow:0 0 24px rgba(95,224,207,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+#start .pt{left:17%;right:17%;top:1%;height:25%}
+#start .pt h1{font-size:clamp(34px,5.4vw,72px);color:var(--txt);text-shadow:0 0 18px rgba(95,224,207,.45)}
+#start .pt .sub{font-family:'Jua',sans-serif;font-size:clamp(16px,2vw,26px);background:var(--paper);color:var(--ink);padding:2px 22px;border-radius:6px;transform:rotate(-1deg)}
+#start .pb{left:27%;right:27%;top:74%;height:15%;flex-direction:row;gap:14px}
+#start .intro{max-width:880px;margin:22px auto 0;display:grid;gap:14px}
+#start .intro p{font-size:17px;color:#e3dccb}
+#start .intro .note{font-size:14px;color:var(--muted)}
+#whoBar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--wall2);border:2px solid var(--line);border-radius:999px;padding:6px 8px 6px 18px;margin:0 auto;font-size:16px;max-width:100%}
+#whoBar b{color:var(--lamp)}
+.cloudpill{font-size:13.5px;border-radius:999px;padding:4px 12px;background:#2b3550;color:var(--muted);border:1.5px solid #46557a;white-space:nowrap}
+.cloudpill.ok{color:#bff3ea;border-color:var(--teal)}
+.cloudpill.warn{color:#ffd9cf;border-color:var(--red)}
+@media (max-width:760px){
+  #start .plate{position:static;margin:14px 0 0;padding:16px;border-radius:14px}
+  #start .hero{border:0;box-shadow:none;overflow:visible;background:none}
+  #start .key{border-radius:14px}
+}
+</style>
+<section id="start" class="screen on band">
+  <div class="hero">
+    <img class="key" src="img/keyart.jpg" alt="" width="1600" height="900">
+    <div class="plate pt"><h1>음운 탐정 사무소</h1><p class="sub">사라진 소리의 범인을 찾아라</p></div>
+    <div class="plate pb"><button class="btn big" data-act="start">수사 시작</button><button class="btn ghost" data-act="cont" id="contBtn" disabled>이어 하기</button></div>
+  </div>
+  <div class="intro">
+    <div id="whoBar" aria-live="polite"></div>
+    <p>소리 도시의 중앙 기록관에서 음운 기록이 사라졌다. 현장에는 소리의 특징을 설명하는 증거가 남아 있지만, 용의자들의 진술은 뒤섞여 있다. 신입 음운 탐정인 당신이 현장을 조사하고, 발음 단서를 분석해 사건을 해결해야 한다.</p>
+    <p class="note">사건 접수 → 현장 조사 → 단서 해석 → 용의자 비교 → 후보 제외 → 범인 지목 → 증거 제출 → 사건 해결 · 학번으로 들어오면 학교 서버에도 저장돼 다른 기기에서 이어서 할 수 있어요.</p>
+  </div>
+</section>
+
+<!-- ───────── 탐정 사무소 ───────── -->
+<style>
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(4vw,16px);background:var(--wall);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar .brand{font-family:'Jua',sans-serif;font-size:24px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.topbar .brand svg{width:40px;height:40px}
+.ohero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;max-width:1240px;margin:0 auto}
+.ohero h2{font-size:clamp(30px,4vw,44px)}
+.ohero .lead{color:#ddd5c3;margin-top:8px;font-size:17px}
+.prog{margin-top:14px;display:grid;gap:8px}
+.prog .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}
+.prog .bar{height:14px;border-radius:8px;background:#2b3550;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.badge3{background:var(--wall2);border:2px dashed #46557a;border-radius:16px;padding:14px 8px;text-align:center;color:var(--muted)}
+.badge3 .medal{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-family:'Jua',sans-serif;font-size:28px;background:#33405e;color:#6f7d9c;border:3px solid #46557a}
+.badge3.got{border-style:solid;border-color:var(--lamp);color:var(--txt);background:#2c2a2a}
+.badge3.got .medal{background:radial-gradient(circle at 35% 30%,#ffe9a6,#d7a43a);color:#5a3a06;border-color:#fff1c4;box-shadow:0 0 18px rgba(255,212,107,.5)}
+.badge3 b{display:block;font-family:'Jua';font-size:18px}
+.badge3 small{font-size:13px}
+.chap{max-width:1240px;margin:26px auto 0;background:var(--cork) radial-gradient(circle at 30% 40%,rgba(0,0,0,.13) 1.2px,transparent 2px) 0 0/10px 10px;border:10px solid var(--wood);border-radius:10px;padding:18px clamp(12px,2.4vw,26px) 22px;box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.4);color:var(--ink)}
+.chap-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--paper);padding:10px 16px;border-radius:6px;transform:rotate(-.4deg);box-shadow:0 4px 8px rgba(0,0,0,.25);margin-bottom:16px}
+.chap-h h2{font-size:clamp(22px,2.6vw,30px)}
+.chap-h p{color:var(--ink2);font-size:15px}
+.chap.locked{filter:grayscale(.75) brightness(.75)}
+.lockmsg{background:#2a2017;color:var(--paper);display:inline-block;padding:6px 14px;border-radius:6px;margin-bottom:12px;font-size:15px}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px 14px}
+.file{position:relative;text-align:left;background:var(--paper);border:0;border-radius:4px 10px 10px 10px;padding:26px 14px 14px;min-height:128px;cursor:pointer;box-shadow:0 6px 12px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px;color:var(--ink);transition:transform .15s}
+.file:hover{transform:translateY(-3px) rotate(-.5deg)}
+.file::before{content:'';position:absolute;left:0;top:-12px;width:46%;height:16px;background:var(--paper2);border-radius:8px 8px 0 0}
+.file::after{content:'';position:absolute;left:50%;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--teal);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.file .ftab{font-size:13px;color:var(--ink2);font-weight:700}
+.file .ft{font-family:'Jua';font-size:19px;line-height:1.25}
+.file .fs{margin-top:auto;font-size:14px;color:var(--ink2)}
+.file.solved{background:#e9f1e6}
+.file .stamp{position:absolute;right:10px;bottom:10px;border:3px solid var(--red);color:var(--red);font-family:'Jua';font-size:18px;padding:0 8px;border-radius:6px;transform:rotate(-12deg);opacity:.85}
+.file:disabled{cursor:not-allowed;transform:none}
+.ofoot{max-width:1240px;margin:26px auto 0;display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:14px}
+@media (max-width:820px){.ohero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="office" class="screen">
+  <header class="topbar">
+    <div class="brand"><svg aria-hidden="true"><use href="#helper"/></svg>음운 탐정 사무소</div>
+    <span id="pillO"></span>
+    <button class="btn ghost sm" data-act="nb">탐정 수첩</button>
+    <button class="btn ghost sm" data-act="results">수사 기록</button>
+    <button class="btn ghost sm" data-act="settings">설정</button>
+  </header>
+  <div class="band" id="officeBody"></div>
+</section>
+
+<!-- ───────── 사건 화면 ───────── -->
+<style>
+.cbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px max(3vw,16px);background:var(--wall);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+.cbar .ctitle{margin-right:auto}
+.cbar small{color:var(--muted);font-size:14px}
+.cbar h1{font-size:clamp(22px,3vw,32px)}
+.cwrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px;display:grid;gap:16px}
+.brief{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.brief h2{font-size:22px;margin-bottom:6px}
+.brief .story{font-size:17px}
+.brief .goal{margin-top:10px;font-size:15px;color:var(--ink2)}
+.brief .goal b{color:var(--ink)}
+.notice{margin-top:10px;background:#fff3cf;border:2px solid #e0b64a;border-radius:10px;padding:8px 12px;font-size:15px}
+.notice b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--lamp);margin-right:6px;font-size:14px}
+.targets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:15px;align-items:center}
+.targets span{background:#fff;border:1.5px solid #cdb685;border-radius:999px;padding:2px 10px}
+.helper{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start}
+.helper svg{width:56px;height:56px}
+.bubble{background:#fff;border:2px solid #cdb685;border-radius:14px;padding:10px 12px;font-size:15px;position:relative}
+.bubble b{font-family:'Jua';font-size:16px;display:block;color:var(--teal)}
+.bubble ul{margin:4px 0 0;padding-left:18px;display:grid;gap:3px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--wall);border:2px solid var(--line);border-radius:14px;padding:14px}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:10px}
+.ph h2{font-size:24px}
+.ph span{color:var(--muted);font-size:15px}
+@media (max-width:980px){.cgrid,.brief{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.cbar,.topbar{position:static}.cbar .ctitle{flex-basis:100%;order:-1}}
+</style>
+<section id="case" class="screen"><div id="caseBody"></div></section>
+
+<!-- ───────── 현장 · 수사 보드 ───────── -->
+<style>
+.scene{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(#2a3550,#1e2740 58%,#1a2133);border:2px solid #3b486a;--os:clamp(46px,10%,86px)}
+.sc-win{position:absolute;left:2%;top:5%;width:15%;height:28%;background:repeating-linear-gradient(#23304d 0 7px,#3a4a70 7px 9px);border:5px solid #3b2a1c;border-radius:3px}
+.sc-board{position:absolute;left:21%;right:21%;top:5%;height:50%;background:var(--cork) radial-gradient(circle at 30% 40%,rgba(0,0,0,.14) 1.2px,transparent 2px) 0 0/9px 9px;border:7px solid var(--wood);border-radius:6px;box-shadow:inset 0 0 20px rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.4)}
+.sc-shelf{position:absolute;left:0;top:59%;width:15%;height:7px;background:#6b4427;box-shadow:0 4px 6px rgba(0,0,0,.4)}
+.sc-desk{position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(#80532f,#5a3920);border-top:7px solid #94633a}
+.sc-glow{position:absolute;right:-10%;top:-30%;width:60%;height:90%;background:radial-gradient(closest-side,rgba(255,212,107,.28),transparent);pointer-events:none}
+.obj{position:absolute;width:var(--os);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:zoom-in;border-radius:12px}
+.obj .ic,.obj .wit{display:block;width:100%;height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.obj .wit{position:relative;color:#4b3a3d}
+.obj .wit svg{width:100%;height:100%}
+.obj .wl{position:absolute;left:50%;top:-14%;transform:translateX(-50%);background:var(--paper);color:var(--ink);font:900 clamp(13px,1.6vw,18px)/1.3 'Noto Sans KR';padding:0 6px;border-radius:6px;border:1.5px solid #cdb685}
+.obj.deco{cursor:default;opacity:.82;filter:saturate(.55);width:calc(var(--os)*.78)}
+.obj.clue::after{content:'';position:absolute;right:-4px;top:-4px;width:16px;height:16px;background:radial-gradient(circle,#fff 0 18%,rgba(255,212,107,.95) 30%,transparent 70%);animation:tw 2.2s ease-in-out infinite}
+.obj.clue.done::after{display:none}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.obj .cap{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font-size:13px;background:var(--paper);color:var(--ink);padding:1px 8px;border-radius:6px;display:none;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.obj .no{display:none;position:absolute;left:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:var(--lamp);color:#2a2017;font:700 14px/24px 'Noto Sans KR';text-align:center;z-index:2}
+.obj .chk{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:700 15px/24px 'Noto Sans KR';text-align:center;border:2px solid #fff}
+.obj.clue:hover .cap,.obj.clue:focus-visible .cap,.marks .obj.clue .cap,.marks .obj.clue .no{display:block}
+.marks .obj.clue:not(.done){box-shadow:0 0 0 4px rgba(255,212,107,.95),0 0 22px rgba(255,212,107,.8);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,212,107,.55),0 0 30px rgba(255,212,107,.9)}}
+.stools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;font-size:15px;color:var(--muted)}
+.tog[aria-pressed=true]{background:var(--lamp);color:#2a2017;border-color:#fff2c4}
+@media (max-width:600px){.scene{aspect-ratio:4/3}}
+.slot{background:#222c43;border-radius:12px;padding:10px;margin-bottom:12px}
+.slot h3{font-size:19px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot .sn{font-size:14px;background:var(--teal);border-radius:6px;padding:1px 8px}
+.sus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sus{position:relative;background:var(--paper);color:var(--ink);border:0;border-radius:4px 10px 10px 10px;padding:16px 6px 8px;min-height:118px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.sus::before{content:'';position:absolute;left:0;top:-9px;width:44%;height:12px;background:var(--paper2);border-radius:6px 6px 0 0}
+.sus .big{font:900 40px/1 'Noto Sans KR';}
+.sus .sub{font-size:12.5px;line-height:1.2;color:var(--ink2);text-align:center}
+.sus .ptext{font-family:'Jua';font-size:17px;line-height:1.2;text-align:center;padding:4px 2px;min-height:44px;display:grid;place-items:center}
+.sus .blob{width:30px;height:30px;color:#4b3a3d;position:absolute;right:6px;top:10px}
+.sus .badge{margin-top:auto;font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px;background:#e4d6b2}
+.sus.st-out{opacity:.6;background:#d7d0c1}
+.sus.st-out::after{content:'제외';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-16deg);border:3px solid var(--red);color:var(--red);font-family:'Jua';font-size:22px;padding:0 8px;border-radius:6px;background:rgba(255,255,255,.7)}
+.sus.st-out .badge{background:#f0c9c3;color:#7a1f17}
+.sus.st-final{box-shadow:0 0 0 4px var(--lamp),0 6px 14px rgba(0,0,0,.4)}
+.sus.st-final .badge{background:var(--lamp)}
+.evh{font-size:20px;margin:6px 0 8px;display:flex;gap:8px;align-items:baseline}
+.evh span{font-family:'Noto Sans KR';font-size:15px;color:var(--muted)}
+.evs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ev{background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 10px;display:grid;gap:2px;border-left:6px solid var(--teal)}
+.ev.rel-doubt{border-left-color:var(--red);background:#f3e2dc}
+.ev.rel-claim{border-left-color:#d8a33a;background:#f7ecd3}
+.ev small{color:var(--ink2);font-size:13px}
+.rb{font-size:12.5px;font-weight:700;justify-self:start;border-radius:6px;padding:0 6px;background:#d9efe9;color:#0f5450}
+.rel-doubt .rb{background:#f6cfc8;color:#7a1f17}
+.rel-claim .rb{background:#f8e0a6;color:#5a3a06}
+.empty{color:var(--muted);font-size:15px}
+.accbar{margin-top:14px;display:grid;gap:8px;justify-items:start;background:#2a2620;border:2px dashed #6a5a3e;border-radius:12px;padding:14px}
+.accbar p{color:#e2d7bd;font-size:15px}
+</style>
+
+<!-- ───────── 결과 화면 ───────── -->
+<style>
+.res{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+.res .big{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end}
+.res .big strong{font-family:'Jua';font-size:clamp(48px,8vw,88px);line-height:1;color:var(--lamp)}
+.res .big span{font-size:18px;color:#ddd5c3}
+.card{background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px}
+.card h3{font-size:22px;margin-bottom:10px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px dashed #cdb685;font-size:15px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+</style>
+<section id="results" class="screen">
+  <header class="topbar"><div class="brand"><svg aria-hidden="true"><use href="#helper"/></svg>수사 기록</div><button class="btn ghost sm" data-act="office">← 사무소</button></header>
+  <div class="band" id="resBody"></div>
+</section>
+
+<!-- ───────── 대화 상자 · 수첩 ───────── -->
+<style>
+dialog{color-scheme:light;border:0;padding:0;background:transparent;width:min(760px,95vw);max-width:none;color:var(--ink)}
+dialog.wide{width:min(980px,96vw)}
+dialog::backdrop{background:rgba(7,10,18,.72)}
+.dlg-in{position:relative;background:var(--paper);border-radius:16px;padding:22px clamp(14px,3vw,28px);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.xbtn{position:sticky;float:right;top:0;margin:-8px -10px 0 8px;width:44px;height:44px;border-radius:50%;border:2px solid #cdb685;background:#fffaf0;font-size:24px;line-height:1;cursor:pointer;z-index:2}
+.dlg-in h2{font-size:26px;margin-bottom:6px}
+.dlg-in h3{font-size:20px}
+.lead{color:var(--ink2);font-size:15px;margin-bottom:10px}
+.dh{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.dh svg,.dh .wit{width:64px;height:64px;flex:none;color:#4b3a3d}
+.dh small{color:var(--ink2)}
+.relb{display:inline-block;font-size:14px;font-weight:700;border-radius:8px;padding:2px 10px;background:#d9efe9;color:#0f5450;margin:4px 0 8px}
+.relb.rel-doubt{background:#f6cfc8;color:#7a1f17}
+.relb.rel-claim{background:#f8e0a6;color:#5a3a06}
+.raw{margin:0 0 12px;background:#fffaf0;border-left:6px solid var(--teal);border-radius:8px;padding:12px 14px;font-size:17px}
+.sd{color:#0f5450;font-size:15px}
+.stepn{font-size:14px;color:var(--ink2);margin-top:6px}
+.q{border:0;padding:0;margin:8px 0 0;min-width:0}
+.q legend{font-weight:700;font-size:17px;margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:2px solid #d6c294;border-radius:10px;background:#fffaf0;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.opt:has(input:checked){border-color:var(--teal);background:#e3f4f0}
+.q[disabled] .opt{opacity:.7;cursor:default}
+.flds{display:grid;gap:8px}
+.fld{display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr) auto;gap:10px;align-items:center}
+.fk{font-weight:700;font-size:17px}
+select{font:16px 'Noto Sans KR',sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid #cdb685;background:#fffaf0;color:var(--ink);width:100%}
+select:disabled{background:#e7f2ee;color:#0f5450;opacity:1}
+.seq-out{min-height:52px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fffaf0;border:2px dashed #cdb685;border-radius:10px;padding:6px 8px;margin-bottom:8px}
+.seq-out .ph{color:var(--ink2);font-size:14px}
+.seq-pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.seq-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #b9a477;background:#fff;cursor:pointer;font-size:16px}
+.chip.on{background:#e3f4f0;border-color:var(--teal);cursor:default;min-height:36px;display:inline-flex;align-items:center}
+.fbx{margin-top:12px}
+.fb{border-radius:10px;padding:10px 12px;font-size:15.5px}
+.fb.ok{background:#e1f3ec;border:2px solid var(--teal)}
+.fb.no{background:#fbe8e4;border:2px solid var(--red)}
+.fb b{font-family:'Jua';font-size:17px}
+.dact{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ccard{margin-top:10px;background:#fff;border:2px solid #cdb685;border-radius:10px;padding:8px 12px}
+.ccard summary{cursor:pointer;font-weight:700;min-height:32px}
+.ccard ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.ccard small{color:var(--ink2)}
+.evcard{background:#fff;border-left:6px solid var(--teal);border-radius:8px;padding:10px 12px;font-size:17px;margin:8px 0}
+.sushead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.sushead .sus{width:104px;flex:none;cursor:default}
+.mini h4{font-size:17px;margin:14px 0 6px}
+.tw{overflow-x:auto}
+.tbl{border-collapse:collapse;background:#fffaf0;font-size:14px;margin:4px 0}
+.tbl th,.tbl td{border:1.5px solid #cdb685;padding:5px 7px;text-align:center}
+.tbl th{background:#efe1bd;font-weight:700;font-size:13.5px}
+.tbl td.jt{font:900 24px/1.2 'Noto Sans KR';min-width:42px}
+.tbl td.e{background:#f6eedb}
+.tbl .vt{writing-mode:vertical-rl;letter-spacing:2px}
+.tbl .hlh{background:var(--lamp)!important}
+.tbl td.hl{background:#ffe8a3}
+.tbl td.me{background:#ffd9cf;box-shadow:inset 0 0 0 3px var(--red)}
+.tnote{font-size:13.5px;color:var(--ink2);margin-top:4px}
+.acs{border-top:2px dashed #cdb685;padding-top:14px;margin-top:14px}
+.acs h3{margin-bottom:6px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.pk{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d6c294;border-radius:10px;background:#fffaf0;padding:8px 4px;cursor:pointer;min-height:44px;text-align:center}
+.pk input{accent-color:var(--teal);width:18px;height:18px}
+.pk span{font:900 26px/1.15 'Noto Sans KR'}
+.pk span small{display:block;font:500 12px/1.2 'Noto Sans KR';color:var(--ink2)}
+.pk.txt span{font:400 16px/1.2 'Jua'}
+.pk.none span{font:400 18px/1.2 'Jua'}
+.pk.isout{opacity:.55}
+.pk:has(input:checked){border-color:var(--teal);background:#e3f4f0}
+.rl{font-weight:700;margin:12px 0 6px}
+.rw{display:grid;grid-template-columns:minmax(8em,1.2fr) minmax(0,1fr) auto minmax(0,1.3fr);gap:8px;align-items:center;margin-bottom:8px}
+.rw .rq{font-weight:700;font-size:15px}
+.rw .arrow{color:var(--ink2);font-weight:700}
+.rw .mk,.pick .mk,.xq .mk{grid-column:1/-1}
+.mk{font-size:15px;margin-top:4px;border-radius:8px;padding:4px 10px}
+.mk.ok{background:#e1f3ec;color:#0f5450}
+.mk.no{background:#fbe8e4;color:#7a1f17}
+@media (max-width:640px){.rw{grid-template-columns:minmax(0,1fr)}.rw .arrow{display:none}.fld{grid-template-columns:minmax(0,1fr) auto}.fld select{grid-column:1/-1}}
+.rep h4{font-size:18px;margin:12px 0 6px}
+.rephead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.seal{flex:none;width:86px;height:86px;border-radius:50%;border:4px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:'Jua';font-size:20px;text-align:center;transform:rotate(-12deg)}
+.rs{border-top:2px dashed #cdb685;padding-top:12px;margin-top:12px}
+.rs ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.culprit{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.culprit .sus{width:104px;cursor:default}
+.nonebig{font-family:'Jua';font-size:26px;border:3px solid var(--ink);border-radius:10px;padding:4px 14px}
+.newb{background:#fff3cf;border:2px solid #e0b64a;border-radius:10px;padding:8px 12px;font-family:'Jua';font-size:18px;margin-bottom:10px}
+.nbtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 50px 12px 0}
+.nbt{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #cdb685;background:#fffaf0;cursor:pointer;font-family:'Jua';font-size:17px}
+.nbt[aria-selected=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.hints{padding-left:0;list-style:none;display:grid;gap:10px}
+.hints li{background:#fff;border:2px solid #cdb685;border-radius:10px;padding:10px 12px}
+.hints li.open{border-color:var(--teal)}
+.hints li>b{font-family:'Jua';font-size:18px;display:block;margin-bottom:4px}
+.muted{color:var(--ink2);font-size:14px}
+.lg label{display:block;font-weight:700;margin:12px 0 4px}
+.lg input{width:100%;font:18px 'Noto Sans KR',sans-serif;min-height:48px;padding:8px 12px;border:2px solid #cdb685;border-radius:10px;background:#fffaf0;color:var(--ink)}
+.lg input:focus{outline:3px solid var(--lamp);outline-offset:1px}
+.lg-err{min-height:1.4em;margin-top:10px;font-weight:700;color:#a3352b}
+#toast{visibility:hidden;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--paper);color:var(--ink);border:2px solid #cdb685;border-radius:12px;padding:10px 18px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .25s;z-index:50;max-width:min(560px,92vw)}
+#toast.on{visibility:visible;transform:translateX(-50%) translateY(0)}
+</style>
+<dialog id="dlg" aria-label="사건 대화 상자"><div class="dlg-in"><button class="xbtn" data-act="dlg-close" aria-label="닫기">×</button><div id="dlgBody"></div></div></dialog>
+<dialog id="nb" class="wide" aria-label="탐정 수첩"><div class="dlg-in"><button class="xbtn" data-act="nb-close" aria-label="닫기">×</button><h2>탐정 수첩</h2><div id="nbBody"></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/phonemes.js"></script>
+<script src="data/cases.js"></script>
+<script>
+{
+const PH = window.PH, CASES = window.CASES || [], ATTR = PH.attrs;
+const KEY = 'eumun-detective-v1';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => esc(s).replace(/[ㄱ-ㅣ]/g, '<span class="jm">$&</span>');
+const REL = { sure: '확인된 증거', doubt: '오류 가능 자료', claim: '신고 내용 · 검증 대상' };
+const DECO = { plant: [7, 50, '화분'], books: [8, 26, '책 더미'], clock: [92, 20, '벽시계'], frame: [92, 45, '액자'], mug: [94, 82, '머그잔'], globe: [5, 83, '지구본'] };
+const SPOTS = [[31, 21], [50, 17], [69, 21], [40, 41], [60, 41], [17, 79], [38, 83], [61, 83], [81, 79]];
+const CH = [
+  { n: 1, name: '신입 탐정의 첫 사건', sub: '자음과 모음의 구별, 음운의 개념' },
+  { n: 2, name: '소리 도시 연쇄 사건', sub: '자음 체계와 단모음 체계로 범인 찾기' },
+  { n: 3, name: '수석 탐정의 사건 파일', sub: '두 가지 이상의 개념을 결합한 심화 사건' }];
+const BADGE = ['신입 탐정', '정식 탐정', '수석 탐정'];
+
+/* ── 한국어 조사 ── */
+function bat(w) {
+  w = String(w).replace(/[\s’'"”“.,!?)\]>·]+$/, '');
+  const c = w.charCodeAt(w.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 > 0;
+  if (c >= 0x3131 && c <= 0x314E) return true;
+  if (c >= 0x314F && c <= 0x3163) return false;
+  return true;
+}
+const JO = { 은: ['은', '는'], 이: ['이', '가'], 과: ['과', '와'], 을: ['을', '를'], 이라서: ['이라서', '라서'] };
+const jo = (w, p) => w + (bat(w) ? JO[p][0] : JO[p][1]);
+
+/* ── 음운 특징 ── */
+function feat(id, c) {
+  const a = (c && c.cast && c.cast[id] && c.cast[id].as) || id;
+  const k = PH.consonants[a]; if (k) return { kind: '자음', ...k };
+  const v = PH.vowels[a]; if (v) return { kind: '모음', type: '단모음', ...v };
+  if (PH.diphthongs.includes(a)) return { kind: '모음', type: '이중 모음' };
+  return null;
+}
+const dn = (c, id) => (c.cast[id] && c.cast[id].name) || `‘${id}’`;
+const groupOf = a => PH.groups.consonant.includes(a) ? 'consonant' : 'vowel';
+function tm(c, k, p) { const f = feat(p, c); return !!f && Object.entries(k.t).every(([a, v]) => f[a] === v); }
+function fits(c, k, sid, p) {
+  if (!k.slots.includes(sid)) return true;
+  if (Array.isArray(k.fit)) return k.fit.includes(p);
+  if (k.fit === '*') return true;
+  if (k.t) return tm(c, k, p);
+  return true;
+}
+function whyNot(c, k, p) {
+  const nm = dn(c, p);
+  if (k.why && k.why[p]) return k.why[p];
+  if (!k.t && c.why && c.why[p]) return c.why[p];
+  if (k.t && !tm(c, k, p)) {
+    const f = feat(p, c);
+    for (const [a, v] of Object.entries(k.t)) {
+      const h = f ? f[a] : undefined;
+      if (h === v) continue;
+      if (!f) return `${jo(nm, '은')} ‘${v}’ 조건과 맞지 않아요.`;
+      if (h === undefined) return `${jo(nm, '은')} ${jo(f.kind, '이라서')} ‘${v}’ 조건과 맞지 않아요.`;
+      if (h === null) return p === 'ㅎ'
+        ? `${jo(nm, '은')} 예사소리 · 된소리 · 거센소리 가운데 하나로 명확하게 보기 어려워 ‘${v}’ 조건과 맞지 않아요.`
+        : `${jo(nm, '은')} 울림소리라서 예사소리 · 된소리 · 거센소리로 나누지 않아요. ‘${v}’ 조건과 맞지 않아요.`;
+      return `${jo(nm, '은')} ${jo(h, '이라서')} ‘${v}’ 조건과 맞지 않아요.`;
+    }
+  }
+  return `${jo(nm, '은')} ‘${k.short}’ 증거와 맞지 않아요.`;
+}
+function culpritFb(c, s, p) {
+  if (p === 'none') return c.noneFb || '‘해당 없음’이 아니에요. 확인된 증거를 모두 만족하는 용의자가 있어요. 용의자를 증거와 하나씩 다시 대조해 보세요.';
+  const w = c.wrong && (c.wrong[s.id + ':' + p] || c.wrong[p]); if (w) return w;
+  if (c.why && c.why[p]) return c.why[p] + ' 증거를 다시 확인해 보세요.';
+  const ks = c.clues.filter(k => k.rel !== 'doubt' && k.slots.includes(s.id) && (k.t || Array.isArray(k.fit)));
+  const ok = [], no = [];
+  ks.forEach(k => { if (fits(c, k, s.id, p)) { if (k.t) ok.push(k.short); } else no.push(k.t ? k.short : `‘${k.short}’`); });
+  const nm = dn(c, p), J = a => a.length === 1 ? a[0] : a.length === 2 ? jo(a[0], '과') + ' ' + a[1] : a.join(', ');
+  if (!no.length) return `${jo(nm, '은')} 이 자리의 범인이 아니에요. 증거를 다시 확인해 보세요.`;
+  const tail = s.answer === 'none' ? ' 신고 내용을 모두 만족하는 용의자가 정말 있는지 따져 보세요.' : '';
+  return (ok.length ? `${jo(nm, '은')} ${J(ok)} 조건은 맞지만, ${J(no)} 조건과 맞지 않습니다.` : `${jo(nm, '은')} ${J(no)} 조건과 맞지 않습니다.`) + tail;
+}
+
+/* ── 사건 데이터 정리 ── */
+function autoAsk(t) {
+  const [k, v] = Object.entries(t)[0];
+  if (k === 'kind') return [{ q: '이 단서로 볼 때 범인은 자음일까요, 모음일까요?', opts: ['자음', '모음'], a: v, auto: 'val', attr: k }];
+  const g = PH.groups[groupOf(k)];
+  return [{ q: '이 단서는 어떤 분류 기준에 관한 것일까요?', opts: g.map(x => ATTR[x].name), a: ATTR[k].name, auto: 'crit' },
+          { q: `그렇다면 ‘${ATTR[k].name}’에 따라 어떤 소리일까요?`, opts: Object.keys(ATTR[k].values), a: v, auto: 'val', attr: k }];
+}
+function mkRow(r) {
+  if (r.attr) return { q: ATTR[r.attr].name, opts: Object.keys(ATTR[r.attr].values), a: r.a, ev: r.ev, tag: ATTR[r.attr].concept };
+  return { ...r };
+}
+function autoHints(c) {
+  const s = c.slots[0];
+  const fk = c.clues.filter(k => k.t && k.rel !== 'doubt');
+  const crit = [...new Set(fk.flatMap(k => Object.keys(k.t).map(a => ATTR[a].name)))];
+  const sk = fk.filter(k => k.slots.includes(s.id)), first = sk[0];
+  const isV = first && groupOf(Object.keys(first.t)[0]) === 'vowel';
+  const h2 = { text: '체계표에서 단서와 관련된 줄과 칸을 표시했어요. 표시된 영역 안에서 용의자를 찾아보세요.', table: isV ? 'v' : 'c',
+    heads: sk.flatMap(k => Object.values(k.t)), cells: first ? s.pool.filter(p => tm(c, first, p)) : [] };
+  let h3 = '용의자 한 명을 골라 증거와 하나씩 대조해 보세요.';
+  for (const p of s.pool) {
+    if (p === s.answer) continue;
+    const k = c.clues.find(k => k.rel !== 'doubt' && k.slots.includes(s.id) && !fits(c, k, s.id, p));
+    if (k) { h3 = `예시: ${whyNot(c, k, p)} 그래서 ${jo(dn(c, p), '은')} 용의자에서 제외할 수 있어요.`; break; }
+  }
+  return [`확인해야 할 분류 기준: ${crit.join(', ')}. 단서 하나하나가 이 가운데 무엇을 말하는지부터 따져 보세요.`, h2, h3];
+}
+const ALLC = {};
+const perCh = { 1: 0, 2: 0, 3: 0 };
+CASES.forEach((c, i) => {
+  c.idx = i; c.no = ++perCh[c.ch]; ALLC[c.id] = c;
+  c.cast = c.cast || {}; c.extra = (c.extra || []).map(x => ({ type: 'choice', ...x }));
+  c.slotIds = c.slots.map(s => s.id); c.clues = [];
+  c.objects.forEach((o, oi) => {
+    o.i = oi;
+    o.clues.forEach(k => {
+      k.obj = o; k.slots = k.slot ? [k.slot] : (k.slots || c.slotIds); k.rel = k.rel || 'sure';
+      if (k.t) {
+        const vals = Object.values(k.t);
+        k.short = k.short || vals.join('·'); k.label = k.label || vals.join(' · ');
+        k.tag = k.tag || ATTR[Object.keys(k.t)[0]].concept;
+      }
+      k.short = k.short || k.label;
+      k.steps = (k.ask ? (Array.isArray(k.ask) ? k.ask : [k.ask]) : autoAsk(k.t)).map(x => ({ type: 'choice', ...x }));
+      c.clues.push(k);
+    });
+  });
+  c.byId = Object.fromEntries(c.clues.map(k => [k.id, k]));
+  c.slots.forEach(s => {
+    s.rows = [];
+    (s.proof || [{ auto: true }]).forEach(r => {
+      if (r.auto) c.clues.filter(k => k.t && k.rel === 'sure' && k.slots.includes(s.id))
+        .forEach(k => Object.entries(k.t).forEach(([a, v]) => s.rows.push(mkRow({ attr: a, a: v, ev: [k.id] }))));
+      else s.rows.push(mkRow(r));
+    });
+  });
+  c.H = c.hints || autoHints(c);
+});
+
+/* ── 저장 ── */
+const blank = () => ({ v: 1, unlockAll: false, marks: false, cases: {}, tags: {} });
+let S = blank();
+let SAVE_KEY = KEY;   // 학번으로 들어오면 학생별 이름(KEY:학번)으로 바뀌어요
+function load(key) { try { const s = JSON.parse(localStorage.getItem(key) || 'null'); if (s && s.v === 1) return s; } catch (e) {} return null; }
+function save() { S.savedAt = new Date().toISOString(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} queue(); }
+const cs = id => S.cases[id] || (S.cases[id] = { ev: [], st: {}, done: {}, ans: {}, hint: 0, wrong: 0, solved: false });
+const tagWrong = t => { if (t) S.tags[t] = (S.tags[t] || 0) + 1; };
+const chCases = n => CASES.filter(c => c.ch === n);
+const chDone = n => chCases(n).every(c => S.cases[c.id] && S.cases[c.id].solved);
+const chOpen = n => S.unlockAll || n === 1 || chDone(n - 1);
+const badges = () => [1, 2, 3].filter(chDone).map(n => BADGE[n - 1]);
+const hasProgress = () => Object.values(S.cases).some(x => x.ev.length || x.solved);
+
+/* ── 공통 조각 ── */
+function rng(seed) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+function shuffle(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const shapeOf = p => [...String(p)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 4;
+const blob = p => `<svg class="blob" viewBox="0 0 64 64" aria-hidden="true"><use href="#b${shapeOf(p)}"/></svg>`;
+const witIcon = w => `<span class="wit"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#b${shapeOf(w)}"/></svg><b class="wl">${esc(w)}</b></span>`;
+const objIcon = o => o.kind === 'witness' ? witIcon(o.who) : `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${o.kind}"/></svg>`;
+const fbBox = (t, m) => `<div class="fb ${t}"><b>${t === 'ok' ? '✓ 맞아요' : '✗ 다시 생각해 봐요'}</b><p>${m}</p></div>`;
+function susFace(c, p, stt) {
+  const cast = c.cast[p] || {};
+  const lab = { open: '수사 중', out: '제외', final: '최종 후보' }[stt || 'open'];
+  const face = cast.text ? `<span class="ptext">${esc(cast.text)}</span>` : `<span class="big">${esc(cast.big || p)}</span>${cast.sub ? `<span class="sub">${esc(cast.sub)}</span>` : ''}${blob(p)}`;
+  return { face, lab };
+}
+function concept(id, open) {
+  const k = PH.concepts.find(x => x.id === id); if (!k) return '';
+  return `<details class="ccard" ${open ? 'open' : ''}><summary>개념 카드: ${esc(k.title)} <small>(교과서 ${esc(k.ref)})</small></summary><ul>${k.body.map(b => `<li>${fmt(b)}</li>`).join('')}</ul></details>`;
+}
+const ansStr = x => { const t = x.type || 'choice'; if (t === 'fields') return x.items.map(it => `${it.k}: ${it.a}`).join(' / '); if (Array.isArray(x.a)) return x.a.join(t === 'order' ? ' → ' : t === 'build' ? ' ' : ', '); return x.a; };
+function toast(m) { const t = $('#toast'); t.innerHTML = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3200); }
+
+/* ── 체계표 ── */
+function cTable(hl = {}) {
+  const H = h => (hl.heads || []).includes(h) ? ' hlh' : '';
+  const cell = ch => ch ? `<td class="jt${(hl.cells || []).includes(ch) ? ' hl' : ''}${hl.me === ch ? ' me' : ''}">${ch}</td>` : '<td class="e"></td>';
+  const cols = ['입술소리', '잇몸소리', '센입천장소리', '여린입천장소리', '목청소리'];
+  const STR = ['예사소리', '된소리', '거센소리'];
+  const MANN = [['파열음', [['ㅂ', 'ㄷ', '', 'ㄱ', ''], ['ㅃ', 'ㄸ', '', 'ㄲ', ''], ['ㅍ', 'ㅌ', '', 'ㅋ', '']]],
+    ['마찰음', [['', 'ㅅ', '', '', 'ㅎ'], ['', 'ㅆ', '', '', null], ['', '', '', '', null]]],
+    ['파찰음', [['', '', 'ㅈ', '', ''], ['', '', 'ㅉ', '', ''], ['', '', 'ㅊ', '', '']]]];
+  let h = `<div class="tw"><table class="tbl"><thead><tr><th colspan="3">방법 ＼ 위치</th>${cols.map(x => `<th class="${H(x)}">${x}</th>`).join('')}</tr></thead><tbody>`;
+  MANN.forEach(([m, rows], mi) => rows.forEach((r, ri) => {
+    h += '<tr>';
+    if (mi === 0 && ri === 0) h += `<th rowspan="9" class="vt${H('안울림소리')}">안울림소리</th>`;
+    if (ri === 0) h += `<th rowspan="3" class="${H(m)}">${m}</th>`;
+    h += `<th class="${H(STR[ri])}">${STR[ri]}</th>`;
+    r.forEach(ch => { if (ch === null) return; if (ch === 'ㅎ') h += `<td rowspan="3" class="jt${(hl.cells || []).includes('ㅎ') ? ' hl' : ''}${hl.me === 'ㅎ' ? ' me' : ''}">ㅎ<sup>*</sup></td>`; else h += cell(ch); });
+    h += '</tr>';
+  }));
+  h += `<tr><th rowspan="2" class="vt${H('울림소리')}">울림소리</th><th colspan="2" class="${H('비음')}">비음</th>${['ㅁ', 'ㄴ', '', 'ㅇ', ''].map(cell).join('')}</tr>`;
+  h += `<tr><th colspan="2" class="${H('유음')}">유음</th>${['', 'ㄹ', '', '', ''].map(cell).join('')}</tr></tbody></table></div>`;
+  return h + `<p class="tnote">* ‘ㅎ’은 예사소리 · 된소리 · 거센소리 가운데 하나로 명확하게 보기 어려움(‘ㅅ’의 거센소리가 아님). ‘ㅇ’은 끝소리로 발음되는 자음. (교과서 128쪽)</p>`;
+}
+function vTable(hl = {}) {
+  const H = h => (hl.heads || []).includes(h) ? ' hlh' : '';
+  const cell = ch => ch ? `<td class="jt${(hl.cells || []).includes(ch) ? ' hl' : ''}${hl.me === ch ? ' me' : ''}">${ch}</td>` : '<td class="e"></td>';
+  const rows = [['고모음', ['ㅣ', 'ㅟ', 'ㅡ', 'ㅜ']], ['중모음', ['ㅔ', 'ㅚ', 'ㅓ', 'ㅗ']], ['저모음', ['ㅐ', '', 'ㅏ', '']]];
+  const dip = PH.diphthongs.map(d => hl.me === d ? `<b style="color:var(--red);font-size:1.3em">[${d}]</b>` : d).join(' ');
+  return `<div class="tw"><table class="tbl"><thead><tr><th rowspan="2">혀의 높이 ＼ 혀의 앞뒤 위치</th><th colspan="2" class="${H('전설 모음')}">전설 모음</th><th colspan="2" class="${H('후설 모음')}">후설 모음</th></tr>
+    <tr><th class="${H('평순 모음')}">평순 모음</th><th class="${H('원순 모음')}">원순 모음</th><th class="${H('평순 모음')}">평순 모음</th><th class="${H('원순 모음')}">원순 모음</th></tr></thead><tbody>
+    ${rows.map(([n, cs]) => `<tr><th class="${H(n)}">${n}</th>${cs.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="tnote">‘ㅚ’, ‘ㅟ’는 이 체계에서 단모음이며, 이중 모음으로 발음하는 것도 허용됩니다. (교과서 119·123쪽)<br>이중 모음(체계표에 없음): ${dip}</p>`;
+}
+
+/* ── 문항 ── */
+function qHTML(q, id, o = {}) {
+  const t = q.type || 'choice', val = o.val;
+  if (t === 'choice' || t === 'multi') {
+    const tp = t === 'choice' ? 'radio' : 'checkbox';
+    return `<fieldset class="q" ${o.lock ? 'disabled' : ''}><legend>${fmt(q.q)}</legend><div class="opts">${q.opts.map((x, i) => {
+      const on = t === 'choice' ? val === x : (val || []).includes(x);
+      return `<label class="opt"><input type="${tp}" name="${id}" value="${i}" ${on ? 'checked' : ''}><span>${fmt(x)}</span></label>`; }).join('')}</div></fieldset>`;
+  }
+  if (t === 'fields') return `<fieldset class="q"><legend>${fmt(q.q)}</legend><div class="flds">${q.items.map((it, j) => {
+    const ops = it.opts || q.opts, lk = o.lock || (o.lockItems && o.lockItems[j]);
+    return `<label class="fld"><span class="fk">${fmt(it.k)}</span><select id="${id}-${j}" ${lk ? 'disabled' : ''}><option value="">선택하세요</option>${ops.map((x, n) => `<option value="${n}" ${val && val[j] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>${lk ? '<span class="mk ok">✓</span>' : ''}</label>`; }).join('')}</div></fieldset>`;
+  const pool = t === 'order' ? q.items : q.chips, seq = val || [];
+  return `<fieldset class="q" ${o.lock ? 'disabled' : ''}><legend>${fmt(q.q)}</legend><div class="seq" id="${id}" data-pool="${esc(JSON.stringify(pool))}" data-seq="${esc(JSON.stringify(seq))}" data-lock="${o.lock ? 1 : ''}">${seqInner(pool, seq, o.lock)}</div></fieldset>`;
+}
+function seqInner(pool, seq, lock) {
+  return `<div class="seq-out" aria-live="polite">${seq.length ? seq.map(x => `<span class="chip on">${fmt(x)}</span>`).join('') : '<span class="ph">카드를 차례로 누르세요</span>'}</div>` +
+    (lock ? '' : `<div class="seq-pool">${pool.map((x, i) => seq.includes(x) ? '' : `<button type="button" class="chip" data-act="chip" data-i="${i}">${fmt(x)}</button>`).join('')}</div>
+    <div class="seq-ctl"><button type="button" class="btn ghost dark sm" data-act="chip-undo">하나 지우기</button><button type="button" class="btn ghost dark sm" data-act="chip-clear">다시 하기</button></div>`);
+}
+function readQ(q, id) {
+  const t = q.type || 'choice';
+  if (t === 'choice') { const x = $(`input[name="${id}"]:checked`); return x ? q.opts[+x.value] : null; }
+  if (t === 'multi') return $$(`input[name="${id}"]:checked`).map(x => q.opts[+x.value]);
+  if (t === 'fields') return q.items.map((it, j) => { const el = $(`#${id}-${j}`); const ops = it.opts || q.opts; return el && el.value !== '' ? ops[+el.value] : null; });
+  const box = $('#' + id); return box ? JSON.parse(box.dataset.seq) : [];
+}
+function checkQ(q, v) {
+  const t = q.type || 'choice';
+  if (t === 'choice') return { ok: v === q.a };
+  if (t === 'multi') return { ok: [...q.a].sort().join('|') === [...(v || [])].sort().join('|') };
+  if (t === 'fields') { const items = q.items.map((it, j) => v[j] === it.a); return { ok: items.every(Boolean), items, bad: q.items.filter((it, j) => !items[j]).map(it => it.k) }; }
+  return { ok: JSON.stringify(v) === JSON.stringify(q.a) };
+}
+const isEmpty = (q, v) => { const t = q.type || 'choice'; if (t === 'choice') return v == null; if (t === 'fields') return v.every(x => x == null); return !v.length; };
+function wrongMsg(q, v, r) {
+  const t = q.type || 'choice';
+  if (q.fb && typeof v === 'string' && q.fb[v]) return fmt(q.fb[v]);
+  if (q.auto === 'crit') { const a = Object.keys(ATTR).find(x => ATTR[x].name === v); return a ? `‘${esc(v)}’ 기준은 ${esc(ATTR[a].about)}를 따지는 기준이에요. 단서의 문장이 무엇을 설명하고 있는지 다시 읽어 보세요.` : '다시 생각해 보세요.'; }
+  if (q.auto === 'val') { const d = ATTR[q.attr].values[v]; return `${fmt(jo('‘' + v + '’', '은'))} ‘${fmt(d)}’예요. 단서의 설명과 맞는지 비교해 보세요.`; }
+  if (t === 'fields') return `다시 확인할 항목: ${fmt(r.bad.join(', '))}`;
+  if (t === 'multi') return '빠졌거나 잘못 고른 항목이 있어요. 하나씩 다시 따져 보세요.';
+  if (t === 'order' || t === 'build') return '순서가 맞지 않아요. ‘다시 하기’를 누르고 처음부터 차례로 골라 보세요.';
+  return '다시 생각해 보세요. 단서의 표현을 한 번 더 꼼꼼히 읽어 보세요.';
+}
+
+/* ── 대화 상자 ── */
+const D = $('#dlg'), NB = $('#nb');
+function openDlg(html, wide) {
+  D.className = wide ? 'wide' : '';
+  $('#dlgBody').innerHTML = html;
+  if (!D.open) { try { D.showModal(); } catch (e) { D.setAttribute('open', ''); } }
+  $('.dlg-in', D).scrollTop = 0;
+  const f = $('#dlgBody [data-focus]') || $('#dlgBody h2'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+}
+const closeDlg = () => { if (D.open) D.close(); };
+D.addEventListener('click', e => { if (e.target === D) closeDlg(); });
+NB.addEventListener('click', e => { if (e.target === NB) NB.close(); });
+
+/* ── 화면 전환 ── */
+let CUR = null;
+function show(id) { $$('.screen').forEach(x => x.classList.toggle('on', x.id === id)); window.scrollTo(0, 0); }
+function goOffice() { CUR = null; closeDlg(); renderOffice(); show('office'); }
+function openCase(id) { CUR = id; cs(id); save(); closeDlg(); renderCase(); show('case'); }
+
+/* ── 사무소 ── */
+function renderOffice() {
+  const got = badges(), solved = CASES.filter(c => S.cases[c.id] && S.cases[c.id].solved).length;
+  $('#pillO').innerHTML = pill();
+  $('#officeBody').innerHTML = `
+  <div class="ohero">
+    <div><h2>${got.length ? `${esc(got[got.length - 1])}의 사건 파일` : '신입 탐정의 사건 파일'}</h2>
+      <p class="lead">사건 파일을 열어 현장을 조사하세요. 해결한 사건 ${solved} / ${CASES.length}</p>
+      <div class="prog">${CH.map(ch => { const l = chCases(ch.n), d = l.filter(c => S.cases[c.id] && S.cases[c.id].solved).length;
+        return `<div class="row"><span>챕터 ${ch.n}</span><span class="bar"><i style="width:${(d / l.length * 100).toFixed(1)}%"></i></span><span>${d}/${l.length}</span></div>`; }).join('')}</div></div>
+    <div class="badges">${BADGE.map((b, i) => `<div class="badge3 ${got.includes(b) ? 'got' : ''}"><div class="medal" aria-hidden="true">${i + 1}</div><b>${b}</b><small>${got.includes(b) ? '획득!' : `챕터 ${i + 1} 해결 시`}</small></div>`).join('')}</div>
+  </div>
+  ${CH.map(ch => { const open = chOpen(ch.n), l = chCases(ch.n), d = l.filter(c => S.cases[c.id] && S.cases[c.id].solved).length;
+    return `<section class="chap ${open ? '' : 'locked'}"><div class="chap-h"><h2>챕터 ${ch.n}. ${ch.name}</h2><p>${ch.sub} · 해결 ${d}/${l.length}</p></div>
+      ${open ? '' : `<p class="lockmsg">챕터 ${ch.n - 1}의 사건을 모두 해결하면 열립니다.</p>`}
+      <div class="files">${l.map(c => { const st = S.cases[c.id]; const sv = st && st.solved; const stat = sv ? '✓ 해결' : st && st.ev.length ? '수사 중' : '새 사건';
+        return `<button class="file ${sv ? 'solved' : ''}" data-act="open-case" data-id="${c.id}" ${open ? '' : 'disabled'}><span class="ftab">사건 ${c.no}</span><span class="ft">${esc(c.title)}</span><span class="fs">${stat}</span>${sv ? '<span class="stamp">해결</span>' : ''}</button>`; }).join('')}</div></section>`; }).join('')}
+  <p class="ofoot">${MODE === 'student' ? `${esc(whoLabel(who))} · 진행 상황은 학교 서버와 이 기기에 함께 자동 저장돼요. 다른 기기에서도 같은 학번·비밀번호로 들어오면 이어서 할 수 있어요.` : '연습 모드 · 진행 상황은 이 기기(이 브라우저)에만 저장돼요.'} 쪽수는 교사용 교과서 인쇄 쪽수 기준입니다.</p>`;
+}
+
+/* ── 사건 화면 ── */
+function renderCase() {
+  const c = ALLC[CUR], st = cs(c.id);
+  const total = c.clues.length, got = c.clues.filter(k => st.ev.includes(k.id)).length;
+  const done = o => o.clues.every(k => st.ev.includes(k.id));
+  const remain = c.objects.filter(o => !done(o)).length;
+  const r = rng(c.id), spots = shuffle(SPOTS, r).slice(0, c.objects.length), decos = shuffle(Object.keys(DECO), r).slice(0, 3);
+  const ready = got === total;
+  const sy = window.scrollY;
+  $('#caseBody').innerHTML = `
+  <header class="cbar">
+    <button class="btn ghost sm" data-act="office">← 사무소</button>
+    <div class="ctitle"><small>챕터 ${c.ch} · 사건 ${c.no}</small><h1>${esc(c.title)}</h1></div>
+    ${pill()}
+    <button class="btn ghost sm" data-act="hint">힌트 ${st.hint}/3</button>
+    <button class="btn ghost sm" data-act="nb">탐정 수첩</button>
+  </header>
+  <div class="cwrap">
+    <section class="brief">
+      <div><h2>사건 개요</h2><p class="story">${fmt(c.story)}</p>
+        <p class="goal"><b>학습 목표</b> ${fmt(c.goal)}</p>
+        ${c.notice ? `<p class="notice"><b aria-hidden="true">!</b>${fmt(c.notice)}</p>` : ''}
+        <div class="targets">찾아야 할 범인 ${c.slots.length}${c.slots.length > 1 ? '명(자리별)' : '명'}: ${c.slots.map(s => `<span>${fmt(s.name)}</span>`).join('')}${c.allowNone ? '<span>‘해당 없음’ 선택 가능</span>' : ''}</div></div>
+      ${c.guide ? `<div class="helper"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#helper"/></svg><div class="bubble"><b>선배 탐정 한소리</b>${c.guide.length > 1 ? `<ul>${c.guide.map(g => `<li>${fmt(g)}</li>`).join('')}</ul>` : `<p>${fmt(c.guide[0])}</p>`}</div></div>` : ''}
+    </section>
+    <div class="cgrid">
+      <section class="panel"><div class="ph"><h2>사건 현장</h2><span>남은 조사 지점 ${remain} / ${c.objects.length}</span></div>
+        <div class="scene ${S.marks ? 'marks' : ''}">
+          <div class="sc-win"></div><div class="sc-board"></div><div class="sc-shelf"></div><div class="sc-desk"></div><div class="sc-glow"></div>
+          ${decos.map(d => `<button class="obj deco" style="left:${DECO[d][0]}%;top:${DECO[d][1]}%" data-act="deco" data-d="${d}" aria-label="${DECO[d][2]} (장식)"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-${d}"/></svg></button>`).join('')}
+          ${c.objects.map((o, i) => { const dn_ = done(o), [x, y] = spots[i];
+            return `<button class="obj clue ${dn_ ? 'done' : ''}" style="left:${x}%;top:${y}%" data-act="obj" data-o="${i}" aria-label="조사 지점 ${i + 1}: ${esc(o.name)}${dn_ ? ' (조사 완료)' : ''}">${objIcon(o)}<span class="no">${i + 1}</span><span class="cap">${esc(o.name)}</span>${dn_ ? '<span class="chk" aria-hidden="true">✓</span>' : ''}</button>`; }).join('')}
+        </div>
+        <div class="stools"><span>반짝이는 물건이 조사 지점이에요. 흐린 물건은 장식이에요.</span><button class="btn ghost sm tog" data-act="marks" aria-pressed="${S.marks}">조사 지점 표시 ${S.marks ? '끄기' : '켜기'}</button></div>
+      </section>
+      <section class="panel"><div class="ph"><h2>수사 보드</h2><span>카드를 눌러 체계표 확인 · 제외 · 최종 후보 지정</span></div>
+        ${c.slots.map(s => { const ss = st.st[s.id] || {};
+          return `<div class="slot"><h3>${c.slots.length > 1 ? `<span class="sn">자리 ${s.id}</span>` : ''}${fmt(s.name)}</h3><div class="sus-grid">${shuffle(s.pool, rng(c.id + s.id)).map(p => {
+            const stt = (ss[p] && ss[p].s) || 'open', f = susFace(c, p, stt);
+            return `<button class="sus st-${stt}" data-act="sus" data-s="${s.id}" data-p="${esc(p)}" aria-label="용의자 ${esc(dn(c, p))} — ${f.lab}">${f.face}<span class="badge">${stt === 'out' ? '✕ ' : stt === 'final' ? '★ ' : ''}${f.lab}</span></button>`; }).join('')}</div></div>`; }).join('')}
+        <h3 class="evh">증거함 <span>${got} / ${total}</span></h3>
+        ${got ? `<ol class="evs">${c.clues.filter(k => st.ev.includes(k.id)).map(k => `<li class="ev rel-${k.rel}"><span class="rb">${REL[k.rel]}</span><b>${fmt(k.label)}</b><small>${esc(k.obj.name)}${c.slots.length > 1 && k.slots.length < c.slots.length ? ' · ' + k.slots.map(x => '자리 ' + x).join(', ') : ''}</small></li>`).join('')}</ol>` : '<p class="empty">아직 등록된 증거가 없어요. 현장의 조사 지점을 눌러 단서를 해석해 보세요.</p>'}
+        <div class="accbar">${st.solved
+          ? `<p>사건을 해결했어요!</p><div class="dact" style="margin:0"><button class="btn" data-act="report" data-id="${c.id}">수사 보고서 보기</button>${nextCase(c) ? '<button class="btn ghost" data-act="next">다음 사건 →</button>' : ''}</div>`
+          : `<button class="btn big" data-act="accuse" ${ready ? '' : 'disabled'}>범인 지목하기</button><p>${ready ? '모든 단서를 확보했어요. 범인과 결정적 증거를 함께 제출하세요.' : `단서를 모두 해석하면 열려요. (${got} / ${total})`}</p>`}</div>
+      </section>
+    </div>
+  </div>`;
+  window.scrollTo(0, sy);
+}
+function nextCase(c) { const n = CASES[c.idx + 1]; return n && chOpen(n.ch) ? n : null; }
+
+/* ── 단서 해석 ── */
+let IN = null;
+function openObj(i) {
+  const c = ALLC[CUR], st = cs(c.id), o = c.objects[i];
+  const pend = o.clues.filter(k => !st.ev.includes(k.id));
+  if (!pend.length) {
+    openDlg(`<div class="dh">${objIcon(o)}<div><small>조사 완료</small><h2>${esc(o.name)}</h2></div></div>${o.clues.map(k => `<p class="relb rel-${k.rel}">${REL[k.rel]}</p><blockquote class="raw">${fmt(k.text)}</blockquote><div class="evcard">해석: <b>${fmt(k.label)}</b></div>`).join('')}<div class="dact"><button class="btn" data-act="dlg-close">현장으로 돌아가기</button></div>`);
+    return;
+  }
+  IN = { o: i, k: pend[0].id, step: 0, tries: 0 };
+  renderInterp();
+}
+function renderInterp(fb = '') {
+  const c = ALLC[CUR], k = c.byId[IN.k], o = k.obj, q = k.steps[IN.step];
+  const relNote = k.rel === 'doubt' ? ' — 내용에 오류가 있을 수 있어요' : k.rel === 'claim' ? ' — 사실인지 검증해야 하는 내용이에요' : '';
+  openDlg(`<div class="dh">${objIcon(o)}<div><small>단서 발견${o.clues.length > 1 ? ` (${o.clues.indexOf(k) + 1}/${o.clues.length})` : ''}</small><h2>${esc(o.name)}</h2></div></div>
+    <p class="relb rel-${k.rel}">${REL[k.rel]}${relNote}</p>
+    <blockquote class="raw">${fmt(k.text)}</blockquote>
+    ${k.steps.slice(0, IN.step).map(x => `<p class="sd">✓ ${fmt(x.q)} → <b>${fmt(ansStr(x))}</b></p>`).join('')}
+    <p class="stepn">단서 해석${k.steps.length > 1 ? ` ${IN.step + 1} / ${k.steps.length}단계` : ''}</p>
+    ${qHTML(q, 'iq')}
+    <div class="fbx" id="ifb" aria-live="polite">${fb}</div>
+    <div class="dact"><button class="btn" data-act="interp-ok" data-focus>확인</button><button class="btn ghost dark" data-act="dlg-close">나중에 하기</button></div>`);
+}
+function interpOk() {
+  const c = ALLC[CUR], st = cs(c.id), k = c.byId[IN.k], q = k.steps[IN.step];
+  const v = readQ(q, 'iq');
+  if (isEmpty(q, v)) { $('#ifb').innerHTML = fbBox('no', '답을 골라 주세요.'); return; }
+  const r = checkQ(q, v);
+  if (!r.ok) {
+    IN.tries++; st.wrong++; const tg = q.attr ? ATTR[q.attr].concept : k.tag; tagWrong(tg); save();
+    $('#ifb').innerHTML = fbBox('no', wrongMsg(q, v, r)) + (IN.tries >= 2 ? concept(tg || 'jamo', true) : '');
+    return;
+  }
+  if (IN.step < k.steps.length - 1) { IN.step++; IN.tries = 0; renderInterp(fbBox('ok', '좋아요! 다음 단계로 넘어가요.')); return; }
+  st.ev.push(k.id); save(); renderCase();
+  const next = k.obj.clues.find(x => !st.ev.includes(x.id));
+  const all = c.clues.every(x => st.ev.includes(x.id));
+  openDlg(`<div class="dh">${objIcon(k.obj)}<div><small>증거 등록</small><h2>증거함에 등록했어요</h2></div></div>
+    <div class="evcard"><span class="relb rel-${k.rel}">${REL[k.rel]}</span><br><b>${fmt(k.label)}</b></div>
+    ${k.rel === 'doubt' ? '<p class="lead">이 자료는 오류가 있을 수 있어서 용의자를 제외하거나 결정적 증거로 쓸 수 없어요. 무엇이 틀렸는지 알아 둔 것만으로도 수사에 도움이 돼요.</p>' : ''}
+    ${k.rel === 'claim' ? '<p class="lead">신고 내용은 검증 대상이에요. 체계표와 다른 증거로 정말 그런 소리가 있는지 확인해 보세요.</p>' : ''}
+    ${all ? '<p class="lead">모든 단서를 확보했어요! 수사 보드에서 용의자를 정리한 뒤 ‘범인 지목하기’를 누르세요.</p>' : ''}
+    <div class="dact">${next ? `<button class="btn" data-act="obj" data-o="${k.obj.i}" data-focus>다음 단서 해석하기</button>` : `<button class="btn" data-act="dlg-close" data-focus>현장으로 돌아가기</button>`}</div>`);
+}
+
+/* ── 용의자 ── */
+let SUS = null;
+function renderSus(mode = '', msg = '') {
+  const c = ALLC[CUR], st = cs(c.id), s = c.slots.find(x => x.id === SUS.s), p = SUS.p;
+  const x = (st.st[s.id] || {})[p], stt = (x && x.s) || 'open', f = susFace(c, p, stt);
+  const evs = c.clues.filter(k => st.ev.includes(k.id));
+  let body = '';
+  if (mode === 'out') {
+    body = evs.length ? `<fieldset class="q"><legend>${fmt(jo(dn(c, p), '과'))} 충돌하는 증거를 고르세요</legend><div class="opts">${evs.map(k => `<label class="opt"><input type="radio" name="exev" value="${k.id}"><span><b>${fmt(k.label)}</b><br><small>${esc(k.obj.name)} · ${REL[k.rel]}</small></span></label>`).join('')}</div></fieldset>
+      <div class="dact"><button class="btn" data-act="sus-doout">이 증거로 제외하기</button><button class="btn ghost dark" data-act="sus-back">취소</button></div>`
+      : '<p class="lead">아직 증거가 없어요. 먼저 현장을 조사해 증거를 모으세요.</p><div class="dact"><button class="btn ghost dark" data-act="sus-back">돌아가기</button></div>';
+  } else {
+    const fe = feat(p, c);
+    let look;
+    if (c.ch === 1) look = '<p class="muted">챕터 1에서는 체계표 대신 직접 소리 내어 보며 수사해요.</p>';
+    else if (!fe) look = '<p class="muted">이 용의자는 현장 증거로 수사하세요.</p>';
+    else if (fe.kind === '자음') look = cTable({ me: (c.cast[p] && c.cast[p].as) || p });
+    else if (fe.type === '이중 모음') look = vTable({ me: p });
+    else look = vTable({ me: p });
+    body = `<div class="dact">${stt !== 'out' ? '<button class="btn" data-act="sus-out">제외하기</button>' : '<button class="btn" data-act="sus-open">복원하기</button>'}
+      ${stt === 'open' ? '<button class="btn ghost dark" data-act="sus-final">★ 최종 후보로 표시</button>' : stt === 'final' ? '<button class="btn ghost dark" data-act="sus-open">수사 중으로 되돌리기</button>' : ''}</div>
+      <div class="mini"><h4>체계표에서 찾아보기</h4>${look}</div>`;
+  }
+  openDlg(`<div class="sushead"><div class="sus st-${stt}">${f.face}<span class="badge">${f.lab}</span></div><div><small>${c.slots.length > 1 ? '자리 ' + s.id + ' · ' : ''}${fmt(s.name)}</small><h2>용의자 ${fmt(dn(c, p))}</h2>
+    <p>현재 상태: <b>${f.lab}</b>${stt === 'out' && x.by ? ` — 근거: ${fmt(c.byId[x.by].label)}` : ''}</p></div></div>
+    <div class="fbx" aria-live="polite">${msg}</div>${body}`);
+}
+function susDoOut() {
+  const c = ALLC[CUR], st = cs(c.id), s = c.slots.find(x => x.id === SUS.s), p = SUS.p;
+  const r = $('input[name="exev"]:checked');
+  if (!r) { renderSus('out', fbBox('no', '증거를 하나 골라 주세요.')); return; }
+  const k = c.byId[r.value], nm = dn(c, p); let msg;
+  if (k.rel === 'doubt') msg = '오류가 있을 수 있는 자료로는 용의자를 제외할 수 없어요. 확인된 증거를 골라 주세요.';
+  else if (!k.slots.includes(s.id)) msg = `이 증거는 ${k.slots.map(x => '자리 ' + x).join(', ')} 수사에 쓰는 증거예요. 지금 수사 중인 자리(${esc(s.name)})의 증거를 골라 주세요.`;
+  else if (fits(c, k, s.id, p)) msg = (k.fit === '*' && !k.t) ? `‘${esc(k.label)}’ 증거는 특정 용의자를 가려내는 증거가 아니에요. 다른 증거를 골라 보세요.` : `이 증거로는 ${esc(jo(nm, '을'))} 제외할 수 없어요. ${esc(jo(nm, '은'))} ‘${esc(k.short)}’ 조건과 모순되지 않아요. 다른 증거와 비교해 보세요.`;
+  else {
+    (st.st[s.id] = st.st[s.id] || {})[p] = { s: 'out', by: k.id }; save(); renderCase();
+    renderSus('', fbBox('ok', '타당한 제외예요. ' + fmt(whyNot(c, k, p)))); return;
+  }
+  st.exNo = (st.exNo || 0) + 1; save();
+  renderSus('out', fbBox('no', msg));
+}
+function setSus(v) {
+  const c = ALLC[CUR], st = cs(c.id), ss = st.st[SUS.s] = st.st[SUS.s] || {};
+  if (v === 'open') delete ss[SUS.p]; else ss[SUS.p] = { s: v };
+  save(); renderCase(); renderSus('', v === 'final' ? fbBox('ok', '최종 후보로 표시했어요. 지목할 때 자동으로 선택돼요.') : '');
+}
+
+/* ── 범인 지목 ── */
+const partKeys = c => c.slots.flatMap(s => ['c:' + s.id, ...s.rows.map((r, i) => `r:${s.id}:${i}`)]).concat(c.extra.map((x, i) => 'x:' + i));
+function renderAccuse(R, head = '') {
+  const c = ALLC[CUR], st = cs(c.id), A = st.ans, Dn = st.done;
+  const evs = c.clues.filter(k => st.ev.includes(k.id));
+  const mk = key => R && R[key] ? `<p class="mk ${R[key].ok ? 'ok' : 'no'}">${R[key].ok ? '✓ 확인됨' : '✗ 다시 검토'}${R[key].msg ? ' — ' + R[key].msg : ''}</p>` : Dn[key] ? '<p class="mk ok">✓ 확인됨</p>' : '';
+  openDlg(`<h2>범인 지목 보고서</h2>
+    <p class="lead">① 범인을 고르고 ② 각 근거 항목에 범인의 특징을 고른 뒤 ③ 그 특징을 증명하는 결정적 증거를 연결하세요. 맞힌 항목은 그대로 유지돼요.</p>
+    ${head}
+    ${c.slots.map(s => {
+      const kc = 'c:' + s.id, lockC = Dn[kc], ss = st.st[s.id] || {};
+      const finals = Object.keys(ss).filter(p => ss[p].s === 'final');
+      const pick = A[kc] != null ? A[kc] : (finals.length === 1 ? finals[0] : null);
+      return `<section class="acs"><h3>${c.slots.length > 1 ? `자리 ${s.id} · ` : ''}${fmt(s.name)}</h3>
+      <fieldset class="q pick" ${lockC ? 'disabled' : ''}><legend>① 범인 선택</legend><div class="picks">${shuffle(s.pool, rng(c.id + s.id)).map(p => {
+        const cast = c.cast[p] || {}; const txt = !!cast.text;
+        return `<label class="pk ${txt ? 'txt' : ''} ${ss[p] && ss[p].s === 'out' ? 'isout' : ''}"><input type="radio" name="ac-${s.id}" value="${esc(p)}" ${pick === p ? 'checked' : ''}><span>${txt ? esc(cast.text) : esc(cast.big || p)}${cast.sub ? `<small>${esc(cast.sub)}</small>` : ''}${ss[p] && ss[p].s === 'out' ? '<small>(제외함)</small>' : ''}</span></label>`; }).join('')}
+        ${c.allowNone ? `<label class="pk none"><input type="radio" name="ac-${s.id}" value="none" ${pick === 'none' ? 'checked' : ''}><span>해당 없음</span></label>` : ''}</div>${mk(kc)}</fieldset>
+      <p class="rl">② 범인의 특징 ← ③ 결정적 증거</p>
+      ${s.rows.map((r, i) => { const kv = `r:${s.id}:${i}`, lk = Dn[kv], v = A[kv] || {};
+        return `<div class="rw"><span class="rq">${fmt(r.q)}</span>
+        <select id="rv-${s.id}-${i}" aria-label="${esc(r.q)} — 범인의 특징" ${lk ? 'disabled' : ''}><option value="">특징 선택</option>${r.opts.map((o, n) => `<option value="${n}" ${v.v === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+        <span class="arrow" aria-hidden="true">←</span>
+        <select id="re-${s.id}-${i}" aria-label="${esc(r.q)} — 결정적 증거" ${lk ? 'disabled' : ''}><option value="">결정적 증거 선택</option>${evs.map(k => `<option value="${k.id}" ${v.e === k.id ? 'selected' : ''}>${esc(k.label)} (${esc(k.obj.name)})</option>`).join('')}</select>${mk(kv)}</div>`; }).join('')}
+      </section>`; }).join('')}
+    ${c.extra.length ? `<section class="acs"><h3>추가 분석</h3>${c.extra.map((x, i) => { const kx = 'x:' + i;
+      return `<div class="xq">${qHTML(x, 'ax' + i, { val: A[kx], lock: Dn[kx], lockItems: x.type === 'fields' ? x.items.map((_, j) => Dn[`x:${i}:${j}`]) : null })}${mk(kx)}</div>`; }).join('')}</section>` : ''}
+    <div class="dact"><button class="btn big" data-act="acc-submit">보고서 제출</button><button class="btn ghost dark" data-act="dlg-close">계속 수사하기</button></div>`, true);
+}
+function accSubmit() {
+  const c = ALLC[CUR], st = cs(c.id), A = st.ans, Dn = st.done, R = {}, tags = new Set();
+  let culpritOk = true;
+  c.slots.forEach(s => {
+    const kc = 'c:' + s.id;
+    if (!Dn[kc]) {
+      const r = $(`input[name="ac-${s.id}"]:checked`), v = r ? r.value : null; A[kc] = v;
+      if (v == null) { R[kc] = { ok: false, msg: '범인을 골라 주세요.' }; culpritOk = false; }
+      else if (v === s.answer) { Dn[kc] = 1; R[kc] = { ok: true }; }
+      else {
+        culpritOk = false; R[kc] = { ok: false, msg: fmt(culpritFb(c, s, v)) };
+        c.clues.filter(k => k.rel !== 'doubt' && k.slots.includes(s.id) && v !== 'none' && !fits(c, k, s.id, v)).forEach(k => tags.add(k.tag));
+      }
+    }
+    s.rows.forEach((r, i) => {
+      const kv = `r:${s.id}:${i}`; if (Dn[kv]) return;
+      const ve = $(`#rv-${s.id}-${i}`).value, ee = $(`#re-${s.id}-${i}`).value;
+      const v = ve === '' ? null : r.opts[+ve]; A[kv] = { v, e: ee || null };
+      const okV = v === r.a, okE = r.ev.includes(ee);
+      if (okV && okE) { Dn[kv] = 1; R[kv] = { ok: true }; return; }
+      const m = [];
+      if (v == null) m.push('범인의 특징을 골라 주세요.'); else if (!okV) m.push(`‘${esc(r.q)}’ 항목에 맞는 범인의 특징을 다시 확인하세요.`);
+      if (!ee) m.push('결정적 증거를 골라 주세요.');
+      else if (!okE) { const k = c.byId[ee]; m.push(k.rel === 'doubt' ? '오류가 있을 수 있는 자료는 결정적 증거가 될 수 없어요.' : `‘${fmt(k.label)}’ 증거는 이 항목을 뒷받침하지 않아요.`); }
+      R[kv] = { ok: false, msg: m.join(' ') }; tags.add(r.tag);
+    });
+  });
+  c.extra.forEach((x, i) => {
+    const kx = 'x:' + i; if (Dn[kx]) return;
+    let v = readQ(x, 'ax' + i);
+    if (x.type === 'fields') {
+      v = x.items.map((it, j) => Dn[`x:${i}:${j}`] ? it.a : v[j]); A[kx] = v;
+      const r = checkQ(x, v); r.items.forEach((ok, j) => { if (ok) Dn[`x:${i}:${j}`] = 1; });
+      if (r.ok) { Dn[kx] = 1; R[kx] = { ok: true }; } else { R[kx] = { ok: false, msg: `다시 확인할 항목: ${fmt(r.bad.join(', '))}` }; tags.add(x.tag); }
+      return;
+    }
+    A[kx] = v;
+    if (isEmpty(x, v)) { R[kx] = { ok: false, msg: '답을 골라 주세요.' }; return; }
+    const r = checkQ(x, v);
+    if (r.ok) { Dn[kx] = 1; R[kx] = { ok: true }; } else { R[kx] = { ok: false, msg: wrongMsg(x, v, r) }; tags.add(x.tag); }
+  });
+  tags.forEach(tagWrong);
+  if (partKeys(c).every(k => Dn[k])) {
+    const before = badges(), openBefore = [1, 2, 3].map(chOpen);
+    st.solved = true; st.solvedAt = Date.now(); save();
+    closeDlg(); renderCase();
+    const nb = badges().filter(b => !before.includes(b)), nu = [1, 2, 3].filter((n, i) => chOpen(n) && !openBefore[i]);
+    openReport(c.id, nb, nu);
+    return;
+  }
+  st.wrong++; st.sub = (st.sub || 0) + 1; save();
+  const bad = Object.values(R).filter(x => !x.ok).length;
+  const head = `<div class="fb no"><b>${culpritOk ? '범인은 맞혔어요! 근거를 다시 검토해 주세요.' : '아직 사건이 해결되지 않았어요.'}</b><p>다시 검토할 항목 ${bad}개. 맞힌 항목은 그대로 유지되니 ✗ 표시만 고치면 돼요.</p></div>` +
+    (st.sub >= 2 && tags.size ? [...tags].filter(Boolean).slice(0, 2).map(t => concept(t, false)).join('') : '');
+  renderAccuse(R, head);
+}
+
+/* ── 수사 보고서 ── */
+function openReport(id, nb = [], nu = []) {
+  const c = ALLC[id], st = cs(id);
+  openDlg(`<div class="rep"><div class="rephead"><span class="seal">사건<br>해결</span><div><small>챕터 ${c.ch} · 사건 ${c.no}</small><h2 data-focus>${esc(c.title)} — 수사 보고서</h2></div></div>
+    ${nb.map(b => `<p class="newb">새 배지 획득: ${esc(b)}</p>`).join('')}${nu.map(n => `<p class="newb">챕터 ${n}이(가) 열렸어요!</p>`).join('')}
+    ${c.slots.map(s => `<section class="rs"><h3>${c.slots.length > 1 ? `자리 ${s.id} · ` : ''}${fmt(s.name)}</h3>
+      <div class="culprit">${s.answer === 'none' ? '<span class="nonebig">해당 없음</span><span>조건을 모두 만족하는 음운이 없어요.</span>' : (() => { const f = susFace(c, s.answer, 'final'); return `<div class="sus st-final">${f.face}<span class="badge">범인</span></div>`; })()}</div>
+      <h4>결정적 증거</h4><ul>${s.rows.map(r => `<li><b>${fmt(r.q)}</b>: ${fmt(r.a)} ← ${r.ev.map(e => esc(c.byId[e].obj.name)).join(' 또는 ')}</li>`).join('')}</ul>
+      <h4>후보가 제외된 이유</h4><ul>${s.pool.filter(p => p !== s.answer).map(p => { const k = c.clues.find(k => k.rel !== 'doubt' && k.slots.includes(s.id) && !fits(c, k, s.id, p)); return `<li>${fmt(k ? whyNot(c, k, p) : '')}</li>`; }).join('')}</ul></section>`).join('')}
+    <section class="rs"><h3>확보한 단서</h3><ul>${c.clues.map(k => `<li>${fmt(k.label)} <small class="muted">(${esc(k.obj.name)} · ${REL[k.rel]})</small></li>`).join('')}</ul></section>
+    <section class="rs"><h3>해결 해설</h3><p>${fmt(c.solution)}</p>
+      ${c.extra.length ? `<h4>추가 분석</h4><ul>${c.extra.map(x => `<li>${fmt(x.q)} → <b>${fmt(ansStr(x))}</b></li>`).join('')}</ul>` : ''}
+      <p class="muted" style="margin-top:8px">관련 교과서: ${esc(c.ref)} (교사용 교과서 인쇄 쪽수) · 열어 본 힌트: ${st.hint}단계</p></section>
+    <div class="dact">${nextCase(c) ? '<button class="btn" data-act="next">다음 사건 →</button>' : ''}<button class="btn ghost dark" data-act="office">사무소로</button><button class="btn ghost dark" data-act="replay" data-id="${c.id}">재수사</button></div></div>`, true);
+}
+
+/* ── 힌트 ── */
+function openHint() {
+  const c = ALLC[CUR], st = cs(c.id);
+  const lab = h => typeof h === 'object' && h.concept ? '관련 개념 카드' : '체계표 관련 영역';
+  openDlg(`<h2>힌트</h2><p class="lead">힌트를 열어도 사건 해결과 다음 챕터 진행에는 아무 영향이 없어요. 필요한 만큼만 열어 보세요.</p>
+    <ol class="hints">${c.H.map((h, i) => { const lv = i + 1, open = st.hint >= lv, txt = typeof h === 'string' ? h : h.text;
+      const title = ['확인할 분류 기준', lab(h), '후보 제외 예시'][i];
+      let extra = '';
+      if (open && typeof h === 'object') extra = h.concept ? concept(h.concept, true) : (h.table === 'v' ? vTable(h) : cTable(h));
+      return `<li class="${open ? 'open' : ''}"><b>${lv}단계 — ${title}</b>${open ? `<p>${fmt(txt)}</p>${extra}` : st.hint === i ? `<button class="btn sm" data-act="hint-open">${lv}단계 힌트 열기</button>` : '<p class="muted">앞 단계를 먼저 열어 주세요.</p>'}</li>`; }).join('')}</ol>`, true);
+}
+
+/* ── 탐정 수첩 ── */
+let NBT = 'concept', NBC = null;
+function openNB(tab, cid) { NBT = tab || NBT; NBC = cid || null; renderNB(); if (!NB.open) { try { NB.showModal(); } catch (e) { NB.setAttribute('open', ''); } } }
+function renderNB() {
+  const tabs = [['concept', '음운 개념'], ['c', '자음 체계표'], ['v', '단모음 체계표'], ['ev', '발견한 단서']];
+  let pane = '';
+  if (NBT === 'concept') pane = PH.concepts.map(k => concept(k.id, NBC === k.id)).join('');
+  if (NBT === 'c') pane = cTable();
+  if (NBT === 'v') pane = vTable();
+  if (NBT === 'ev') {
+    const list = (CUR ? [ALLC[CUR]] : []).concat(CASES.filter(c => c.id !== CUR && S.cases[c.id] && S.cases[c.id].ev.length));
+    pane = list.length ? list.map(c => { const st = cs(c.id), ks = c.clues.filter(k => st.ev.includes(k.id));
+      return `<details class="ccard" ${c.id === CUR ? 'open' : ''}><summary>사건 ${c.id} · ${esc(c.title)} (${ks.length}/${c.clues.length})</summary><ul>${ks.length ? ks.map(k => `<li><b>${fmt(k.label)}</b> <small class="muted">— ${fmt(k.text)}</small></li>`).join('') : '<li>아직 찾은 단서가 없어요.</li>'}</ul></details>`; }).join('') : '<p class="muted">아직 발견한 단서가 없어요.</p>';
+  }
+  $('#nbBody').innerHTML = `<div class="nbtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${NBT === k}" class="nbt" data-act="nbtab" data-t="${k}">${n}</button>`).join('')}</div><div>${pane}</div>`;
+}
+
+/* ── 수사 기록 ── */
+function renderResults() {
+  const solved = CASES.filter(c => S.cases[c.id] && S.cases[c.id].solved), got = badges();
+  const hinted = CASES.filter(c => S.cases[c.id] && S.cases[c.id].hint);
+  const tags = Object.entries(S.tags).filter(([t, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $('#resBody').innerHTML = `<div class="res">
+    <div class="big"><strong>${solved.length} / ${CASES.length}</strong><span>해결한 사건 · 배지 ${got.length ? got.map(esc).join(', ') : '아직 없음'}</span></div>
+    <div class="prog">${CH.map(ch => { const l = chCases(ch.n), d = l.filter(c => S.cases[c.id] && S.cases[c.id].solved).length;
+      return `<div class="row"><span>챕터 ${ch.n}</span><span class="bar"><i style="width:${(d / l.length * 100).toFixed(1)}%"></i></span><span>${d}/${l.length}</span></div>`; }).join('')}</div>
+    <div class="card"><h3>다시 확인할 개념</h3>${tags.length ? `<p class="muted" style="margin-bottom:8px">수사 중 여러 번 다시 생각해 본 개념이에요. 개념 카드를 펼쳐 한 번 더 정리해 보세요.</p>${tags.map(([t]) => concept(t, false)).join('')}` : '<p class="muted">아직 기록이 없어요. 사건을 해결하면서 다시 볼 개념이 여기에 모여요.</p>'}</div>
+    <div class="card"><h3>힌트 확인 기록</h3><p class="muted" style="margin-bottom:6px">힌트는 수사 도구예요. 열어 본 단계를 기록만 해 둘 뿐, 점수와는 관계가 없어요.</p>${hinted.length ? hinted.map(c => `<div class="hrow"><span>사건 ${c.id} · ${esc(c.title)}</span><span>${S.cases[c.id].hint}단계까지 확인</span></div>`).join('') : '<p class="muted">열어 본 힌트가 없어요.</p>'}</div>
+    <div class="card"><h3>재수사</h3><p class="muted" style="margin-bottom:8px">해결한 사건을 처음부터 다시 수사할 수 있어요.</p>${solved.length ? `<div class="cgrid2">${solved.map(c => `<button class="btn ghost dark sm" data-act="replay" data-id="${c.id}">사건 ${c.id} · ${esc(c.title)}</button>`).join('')}</div>` : '<p class="muted">해결한 사건이 아직 없어요.</p>'}</div>
+    <div class="dact"><button class="btn" data-act="office">사무소로</button><button class="btn warn" data-act="reset-ask">전체 기록 초기화</button></div></div>`;
+}
+
+/* ── 학교 서버(Supabase) 저장 ──
+   · 짱하연T의 국어 탐구소 supabase/schema.sql 7번(game_progress 표, game_load · game_save 함수)을 그대로 써요.
+   · 학생은 학번 + 이름 + 비밀번호 4자리로 들어와요. 다른 기기에서도 이어서 할 수 있어요.
+   · 기록은 이 기기에도 함께 저장돼요. 인터넷이 끊기면 이 기기에 먼저 저장하고, 연결되면 다시 보내요. */
+const SB_URL = 'https://vxibkqjikevjwicqzarj.supabase.co';
+const SB_KEY = 'sb_publishable_HMc64M7BLAcAPNvUOFDErw_dmNXeQkC';
+const GAME = 'eumun-tamjeong', WHO_KEY = 'eumun-tamjeong-student';
+let who = null, MODE = null, cloud = 'local', ctimer = null, pending = false, NEXT = null, NOTE = '';
+async function rpc(fn, body, keepalive) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', keepalive: !!keepalive, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 200));
+  return r.json();
+}
+const solvedN = () => CASES.filter(c => S.cases[c.id] && S.cases[c.id].solved).length;
+const payload = () => ({ p_game: GAME, p_no: who.no, p_pin: who.pin, p_state: S, p_done: solvedN(), p_total: CASES.length, p_escaped: solvedN() === CASES.length });
+const whoLabel = w => `${w.no[0]}학년 ${Number(w.no.slice(1, 3))}반 ${Number(w.no.slice(3))}번 ${w.name}`;
+const PILL = { local: ['', '연습 모드 · 이 기기에만 저장'], cloud: ['ok', '☁ 학교 서버에 저장됨'], saving: ['', '☁ 저장하는 중…'], offline: ['warn', '⚠ 서버 연결 끊김 · 이 기기에 임시 저장'] };
+function pill() { const [c, t] = PILL[who ? cloud : 'local']; return `<span class="cloudpill ${c}">${t}</span>`; }
+function setCloud(s) { cloud = s; $$('.cloudpill').forEach(e => { e.outerHTML = pill(); }); }
+async function push() {
+  if (!who) return;
+  ctimer = null; pending = false; setCloud('saving');
+  try {
+    const r = await rpc('game_save', payload());
+    setCloud(r === 'ok' ? 'cloud' : 'offline');
+    if (r !== 'ok') toast('학교 서버에 저장하지 못했어요. 다시 들어와 주세요. (이 기기에는 저장돼 있어요)');
+  } catch (e) { setCloud('offline'); pending = true; }
+}
+function queue() {
+  if (!who) return;
+  pending = true;
+  if (cloud !== 'offline') setCloud('saving');
+  clearTimeout(ctimer); ctimer = setTimeout(push, 700);
+}
+window.addEventListener('online', () => { if (pending) push(); });
+setInterval(() => { if (who && pending && !ctimer) push(); }, 20000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && who && pending) {
+    clearTimeout(ctimer); ctimer = null; pending = false;
+    rpc('game_save', payload(), true).catch(() => { pending = true; });
+  }
+});
+function renderWho(msg) {
+  const box = $('#whoBar'); if (!box) return;
+  box.innerHTML = MODE === 'student'
+    ? `<span>탐정 <b>${esc(whoLabel(who))}</b> · 학교 서버에 저장돼요</span><button class="btn ghost sm" data-act="switch">다른 학생으로 바꾸기</button>`
+    : MODE === 'practice'
+      ? '<span>연습 모드 · 이 기기에만 저장돼요</span><button class="btn ghost sm" data-act="login">학번으로 들어가기</button>'
+      : `<span>${esc(msg || '학번으로 들어오면 다른 기기에서도 이어서 할 수 있어요.')}</span><button class="btn ghost sm" data-act="login">학번으로 들어가기</button>`;
+  $('#contBtn').disabled = MODE ? !hasProgress() : false;
+}
+function openLogin(next, msg = '') {
+  NEXT = next || null;
+  let saved = {}; try { saved = JSON.parse(sessionStorage.getItem(WHO_KEY) || '{}') || {}; } catch (e) {}
+  openDlg(`<h2>누가 수사하나요?</h2>
+    <p class="lead">학번과 이름, 비밀번호를 적으면 다른 기기에서도 이어서 할 수 있어요. <b>처음</b>이면 지금 적은 숫자 4자리가 내 비밀번호가 돼요. 꼭 기억해 두세요!</p>
+    <form id="lgForm" class="lg" novalidate>
+      <label for="lg-no">학번 (학년 1자리 + 반 2자리 + 번호 2자리)</label>
+      <input id="lg-no" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 2학년 1반 5번 → 20105" value="${esc(saved.no || '')}">
+      <label for="lg-name">이름</label>
+      <input id="lg-name" maxlength="10" autocomplete="off" placeholder="이름" value="${esc(saved.name || '')}">
+      <label for="lg-pin">비밀번호 (숫자 4자리)</label>
+      <input id="lg-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리">
+      <p class="lg-err" id="lgErr" role="alert">${esc(msg)}</p>
+      <div class="dact"><button class="btn big" type="submit" id="lgGo">입장하기</button><button class="btn ghost dark" type="button" data-act="practice">연습만 할래요 (이 기기에만 저장)</button></div>
+      <p class="muted" style="margin-top:10px">서버에는 학번, 이름, 게임 진행 기록만 저장돼요. 비밀번호를 잊으면 선생님께 초기화를 부탁하세요.</p>
+    </form>`);
+  $(saved.no ? '#lg-pin' : '#lg-no').focus();
+}
+/* 서버에서 기록을 불러와 이 기기의 기록과 비교해 더 최근 것을 써요. 실패하면 알림 문구를 돌려줘요. */
+async function login(w) {
+  let res;
+  try { res = await rpc('game_load', { p_game: GAME, p_no: w.no, p_name: w.name, p_pin: w.pin }); }
+  catch (e) { console.warn('[cloud] 불러오기 실패', e); return '학교 서버에 연결하지 못했어요. 인터넷 연결을 확인하거나, [연습만 할래요]를 눌러 이 기기에만 저장하며 하세요.'; }
+  if (res.status === 'wrong_pin') return '비밀번호가 달라요. 다시 적어 보세요. (10번 틀리면 잠겨요)';
+  if (res.status === 'locked') return '비밀번호를 여러 번 틀려서 잠겼어요. 선생님께 초기화를 부탁하세요.';
+  if (res.status === 'bad_pin') return '비밀번호는 숫자 4자리예요.';
+  if (res.status !== 'ok' && res.status !== 'new') return '알 수 없는 응답이에요. 선생님께 알려 주세요.';
+  who = w; MODE = 'student'; SAVE_KEY = KEY + ':' + w.no;
+  try { sessionStorage.setItem(WHO_KEY, JSON.stringify(w)); } catch (e) {}
+  const cl = res.state && res.state.v === 1 ? res.state : null, lo = load(SAVE_KEY);
+  const t = d => (d && Date.parse(d.savedAt)) || 0;
+  let use = cl;
+  if (lo && (!cl || t(lo) > t(cl))) use = lo;
+  S = Object.assign(blank(), use || {});
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+  setCloud('cloud');
+  if (use && use !== cl) push();
+  NOTE = res.status === 'new' ? `${w.name} 탐정님, 환영해요! 비밀번호 4자리를 꼭 기억해 두세요.`
+    : res.pin_reset ? '비밀번호를 새로 정했어요. 이번 비밀번호를 꼭 기억해 두세요.' : `${w.name} 탐정님, 다시 만나서 반가워요!`;
+  return '';
+}
+/* 학번 없이 이 기기에서 하던 기록이 있으면 가져올지 물어봐요. */
+function afterLogin() {
+  renderWho();
+  const old = load(KEY);
+  if (!hasProgress() && old && Object.values(old.cases || {}).some(x => (x.ev && x.ev.length) || x.solved)) {
+    const n = Object.values(old.cases).filter(x => x.solved).length;
+    openDlg(`<h2>이 기기에 하던 기록이 있어요</h2><p class="lead">학번 없이(연습 모드로) 이 기기에서 하던 기록(해결한 사건 ${n}건)이 있어요. 내 기록으로 가져올까요?</p>
+      <div class="dact"><button class="btn" data-act="import-yes" data-focus>네, 가져올래요</button><button class="btn ghost dark" data-act="import-no">아니요, 새로 할게요</button></div>`);
+    return;
+  }
+  proceed();
+}
+function proceed() {
+  const n = NEXT; NEXT = null;
+  if (NOTE) { toast(esc(NOTE)); NOTE = ''; }
+  renderWho();
+  if (!n) { closeDlg(); return; }
+  if (hasProgress()) goOffice(); else intro();
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'lgForm') return;
+  e.preventDefault();
+  const w = { no: $('#lg-no').value.trim(), name: $('#lg-name').value.trim().replace(/[<>]/g, ''), pin: $('#lg-pin').value.trim() }, err = $('#lgErr');
+  if (!/^[1-3]\d{4}$/.test(w.no)) { err.textContent = '학번 5자리를 적어 주세요. 예: 2학년 1반 5번 → 20105'; $('#lg-no').focus(); return; }
+  if (!w.name) { err.textContent = '이름을 적어 주세요.'; $('#lg-name').focus(); return; }
+  if (!/^\d{4}$/.test(w.pin)) { err.textContent = '비밀번호는 숫자 4자리예요.'; $('#lg-pin').focus(); return; }
+  $('#lgGo').disabled = true; err.textContent = '학교 서버에서 기록을 찾는 중이에요…';
+  const m = await login(w);
+  if (m) { if ($('#lgGo')) $('#lgGo').disabled = false; if ($('#lgErr')) $('#lgErr').textContent = m; return; }
+  afterLogin();
+});
+function logout() {
+  clearTimeout(ctimer); if (who && pending) push();
+  who = null; MODE = null; SAVE_KEY = KEY; S = blank(); cloud = 'local';
+  try { sessionStorage.removeItem(WHO_KEY); } catch (e) {}
+  closeDlg(); if (NB.open) NB.close(); CUR = null; show('start'); renderWho();
+}
+
+/* ── 동작 ── */
+const ACT = {
+  start: () => {
+    if (!MODE) return openLogin('start');
+    if (hasProgress()) return openDlg(`<h2>처음부터 다시 시작할까요?</h2><p class="lead">새로 시작하면 지금까지의 수사 기록(해결한 사건, 증거, 배지)이 모두 지워져요. 이어서 하려면 ‘이어 하기’를 누르세요.</p><div class="dact"><button class="btn warn" data-act="reset-do">기록 지우고 새로 시작</button><button class="btn ghost dark" data-act="cont" data-focus>이어 하기</button></div>`);
+    intro();
+  },
+  cont: () => { if (!MODE) return openLogin('cont'); goOffice(); },
+  login: () => openLogin(null),
+  practice: () => {
+    who = null; MODE = 'practice'; SAVE_KEY = KEY; S = Object.assign(blank(), load(KEY) || {}); cloud = 'local';
+    try { sessionStorage.removeItem(WHO_KEY); } catch (e) {}
+    NOTE = '연습 모드예요. 기록은 이 기기에만 저장돼요.'; proceed();
+  },
+  'import-yes': () => { S = Object.assign(blank(), load(KEY) || {}); save(); NOTE = '이 기기의 기록을 가져왔어요!'; proceed(); },
+  'import-no': () => proceed(),
+  switch: () => logout(),
+  office: () => goOffice(),
+  'open-case': b => openCase(b.dataset.id),
+  obj: b => openObj(+b.dataset.o),
+  deco: b => { const n = DECO[b.dataset.d][2]; toast(`평범한 ${n}${bat(n) ? '이에요' : '예요'}. 사건과 관련된 단서는 없어 보여요.`); },
+  marks: () => { S.marks = !S.marks; save(); renderCase(); },
+  'interp-ok': () => interpOk(),
+  chip: b => { const box = b.closest('.seq'), pool = JSON.parse(box.dataset.pool), seq = JSON.parse(box.dataset.seq); seq.push(pool[+b.dataset.i]); box.dataset.seq = JSON.stringify(seq); box.innerHTML = seqInner(pool, seq); const nx = $('.seq-pool .chip', box) || $('.seq-ctl .btn', box); if (nx) nx.focus(); },
+  'chip-undo': b => { const box = b.closest('.seq'), pool = JSON.parse(box.dataset.pool), seq = JSON.parse(box.dataset.seq); seq.pop(); box.dataset.seq = JSON.stringify(seq); box.innerHTML = seqInner(pool, seq); },
+  'chip-clear': b => { const box = b.closest('.seq'), pool = JSON.parse(box.dataset.pool); box.dataset.seq = '[]'; box.innerHTML = seqInner(pool, []); },
+  sus: b => { SUS = { s: b.dataset.s, p: b.dataset.p }; renderSus(); },
+  'sus-out': () => renderSus('out'),
+  'sus-back': () => renderSus(),
+  'sus-doout': () => susDoOut(),
+  'sus-final': () => setSus('final'),
+  'sus-open': () => setSus('open'),
+  accuse: () => renderAccuse(),
+  'acc-submit': () => accSubmit(),
+  report: b => openReport(b.dataset.id),
+  next: () => { const n = nextCase(ALLC[CUR]); if (n) openCase(n.id); },
+  hint: () => openHint(),
+  'hint-open': () => { const st = cs(CUR); st.hint = Math.min(3, st.hint + 1); save(); renderCase(); openHint(); },
+  nb: () => openNB(),
+  'nb-close': () => NB.close(),
+  nbtab: b => { NBT = b.dataset.t; renderNB(); },
+  results: () => { closeDlg(); renderResults(); show('results'); },
+  settings: () => openDlg(`<h2>설정</h2>
+    <div class="card" style="padding:0;background:none"><h3>교사용: 모든 챕터 열기</h3><p class="lead">수업 진도에 맞춰 챕터 2·3을 바로 열 수 있어요. 지금: <b>${S.unlockAll ? '켜짐' : '꺼짐'}</b></p>
+    <button class="btn" data-act="unlock">${S.unlockAll ? '잠금 다시 켜기' : '모든 챕터 열기'}</button></div>
+    <div class="acs"><h3>${MODE === 'student' ? esc(whoLabel(who)) : '연습 모드'}</h3><p class="lead">${MODE === 'student' ? '학교 서버와 이 기기에 함께 저장되고 있어요.' : '기록이 이 기기에만 저장되고 있어요. 학번으로 들어가면 다른 기기에서도 이어서 할 수 있어요.'}</p><button class="btn" data-act="switch">${MODE === 'student' ? '다른 학생으로 바꾸기' : '처음 화면에서 학번으로 들어가기'}</button></div>
+    <div class="acs"><h3>진행 기록 초기화</h3><p class="lead">${MODE === 'student' ? '내 수사 기록을 모두 지워요. 학교 서버의 기록도 함께 지워져요.' : '이 기기에 저장된 모든 수사 기록을 지웁니다.'}</p><button class="btn warn" data-act="reset-ask">전체 기록 초기화</button></div>`),
+  unlock: () => { S.unlockAll = !S.unlockAll; save(); renderOffice(); ACT.settings(); toast(S.unlockAll ? '모든 챕터를 열었어요.' : '챕터 잠금을 다시 켰어요.'); },
+  'reset-ask': () => openDlg(`<h2>전체 기록을 지울까요?</h2><p class="lead">해결한 사건, 증거, 배지, 힌트 기록이 모두 지워지고 되돌릴 수 없어요.</p><div class="dact"><button class="btn warn" data-act="reset-do">모두 지우기</button><button class="btn ghost dark" data-act="dlg-close" data-focus>취소</button></div>`),
+  'reset-do': () => { const u = S.unlockAll; S = blank(); S.unlockAll = u; save(); closeDlg(); $('#contBtn').disabled = true; intro(); },
+  replay: b => { const id = b.dataset.id; openDlg(`<h2>사건 ${esc(id)}을(를) 재수사할까요?</h2><p class="lead">이 사건의 증거와 제출 기록만 지우고 처음부터 다시 수사해요. 다른 사건 기록은 그대로예요.</p><div class="dact"><button class="btn" data-act="replay-do" data-id="${esc(id)}">재수사 시작</button><button class="btn ghost dark" data-act="dlg-close" data-focus>취소</button></div>`); },
+  'replay-do': b => { delete S.cases[b.dataset.id]; save(); openCase(b.dataset.id); },
+  'dlg-close': () => closeDlg(),
+  'go-first': () => { closeDlg(); goOffice(); openCase('1-1'); }
+};
+function intro() {
+  goOffice();
+  openDlg(`<div class="dh"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#helper"/></svg><div><small>사건 의뢰</small><h2>신입 음운 탐정에게</h2></div></div>
+    <p class="raw">소리 도시의 중앙 기록관에서 음운 기록이 사라졌네. 현장마다 소리의 특징을 말해 주는 증거가 남아 있지만, 용의자들의 진술은 뒤섞여 있지. 자네의 임무는 증거를 해석해 범인을 지목하고, 왜 그 음운인지 근거로 증명하는 걸세.</p>
+    <ol class="lead" style="padding-left:20px;display:grid;gap:4px"><li>사건 현장에서 반짝이는 조사 지점을 눌러 단서를 찾는다.</li><li>단서가 어떤 분류 기준을 말하는지 해석해 증거함에 등록한다.</li><li>수사 보드에서 증거와 충돌하는 용의자를 제외한다.</li><li>범인을 지목하고, 결정적 증거와 범인의 특징을 연결해 제출한다.</li></ol>
+    <div class="dact"><button class="btn big" data-act="go-first" data-focus>첫 사건 맡기</button><button class="btn ghost dark" data-act="dlg-close">사무소 둘러보기</button></div>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if (f) { e.preventDefault(); f(b); }
+});
+
+/* ── 시작 ── */
+function start() {
+  let w = null;
+  try { w = JSON.parse(sessionStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
+  if (w && w.no && w.pin) {
+    renderWho('기록을 불러오는 중이에요…');
+    login(w).then(m => { if (m) { try { sessionStorage.removeItem(WHO_KEY); } catch (e) {} who = null; MODE = null; renderWho(m); } else renderWho(); });
+  } else renderWho();
+}
+start();
+}
+</script>
+</body>
+</html>
