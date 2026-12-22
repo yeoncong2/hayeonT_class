@@ -132,9 +132,8 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
   );
 }
 
-// 소단원마다 자료가 있는지 작은 칸으로 보여 줘요. 있으면 색칠, 없으면 점선 빈칸.
+// 소단원마다 활동지·영상이 있는지 작은 칸으로 보여 줘요. 있으면 색칠, 없으면 점선 빈칸.
 const KINDS = [
-  { key: 'textbook', label: '자료', icon: BookOpen, on: 'bg-sky' },
   { key: 'worksheet', label: '활동지', icon: FileText, on: 'bg-butter' },
   { key: 'video', label: '영상', icon: Clapperboard, on: 'bg-pink' },
 ];
