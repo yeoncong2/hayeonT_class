@@ -51,7 +51,7 @@ function Table({ caption, head, rows, tone }) {
 export default function LottoRules({ lotto }) {
   if (!lotto) return null;
   return (
-    <section id="lotto" className="scroll-mt-16 px-4 py-14 sm:py-20">
+    <section id="lotto" className="scroll-mt-16 px-4 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionTitle no={4} tag="내 성적 맞춰봐" tone="bg-lilac" title="🍀 내 성적 맞춰봐! 성적 예측 로또" desc={lotto.intro} />
 

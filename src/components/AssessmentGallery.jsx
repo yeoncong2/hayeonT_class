@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronRight, Download, ExternalLink, FileText, Hourglass, Image as ImageIcon, Link2, Paperclip, Presentation, Table, Trophy } from 'lucide-react';
 import { TONE } from '../lib/colors';
 import SectionTitle from './SectionTitle';
+import SideMenu from './SideMenu';
 
 export const FILE_TYPE = {
   pdf: { label: 'PDF 보기', icon: FileText, tone: 'bg-pink' },
@@ -115,7 +116,7 @@ function ReadingPortfolio({ data, grades, grade, onGrade }) {
       animate={{ opacity: 1, y: 0 }}
       className="card mb-8 flex flex-col gap-4 p-3 sm:flex-row"
     >
-      <div className={`dots relative grid aspect-[16/9] shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-ink sm:aspect-auto sm:w-64 ${tone.bg}`}>
+      <div className={`dots relative grid aspect-[5/2] shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-ink sm:aspect-auto sm:w-44 ${tone.bg}`}>
         <span className="absolute left-1/2 top-1 h-5 w-16 -translate-x-1/2 -rotate-3 rounded-sm bg-white/70" aria-hidden />
         <motion.span className="text-6xl drop-shadow-[3px_3px_0_#3D3552]" whileHover={{ scale: 1.15, rotate: 8 }}>
           {data.emoji}
@@ -126,7 +127,7 @@ function ReadingPortfolio({ data, grades, grade, onGrade }) {
         <h3 className="flex items-center gap-2 text-2xl leading-snug">
           <BookOpen size={22} strokeWidth={2.5} /> {data.title}
         </h3>
-        <p className="mt-1 text-sm text-ink/80">{data.desc}</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-ink/80">{data.desc}</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           {data.forms.map((f) => (
             <FormSlot key={f.label} form={f} grade={tab} />
@@ -140,41 +141,6 @@ function ReadingPortfolio({ data, grades, grade, onGrade }) {
         </div>
       </div>
     </motion.article>
-  );
-}
-
-// 왼쪽 학년 메뉴: 넓은 화면에서는 세로로, 휴대폰에서는 위쪽에 가로로 나란히 보여요.
-function GradeMenu({ grades, value, onChange, counts }) {
-  return (
-    <nav aria-label="학년 고르기" className="lg:sticky lg:top-20">
-      <p className="mb-2 hidden font-jua text-sm text-ink/70 lg:block">학년 고르기</p>
-      <div role="tablist" aria-orientation="vertical" className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
-        {grades.map((g) => {
-          const on = g.grade === value;
-          const tone = TONE[g.color] || TONE.sky;
-          return (
-            <button
-              key={g.grade}
-              role="tab"
-              aria-selected={on}
-              onClick={() => onChange(g.grade)}
-              className={`relative flex items-center justify-center gap-1.5 rounded-2xl border-2 border-ink px-2 py-2.5 font-jua text-lg transition-all sm:text-xl lg:justify-start lg:px-4 lg:py-4 ${
-                on ? `${tone.bg} -translate-y-0.5 shadow-pop lg:translate-x-1` : 'bg-white/80 text-ink/60 shadow-pop-sm hover:bg-white hover:text-ink'
-              }`}
-            >
-              <span className={`text-2xl transition-transform lg:text-3xl ${on ? 'scale-110' : 'grayscale-[40%]'}`} aria-hidden>
-                {g.emoji}
-              </span>
-              <span>{g.label}</span>
-              {counts[g.grade] > 0 && (
-                <span className={`ml-auto hidden rounded-full border-2 border-ink px-2 text-xs lg:inline ${on ? 'bg-white' : 'bg-cream'}`}>{counts[g.grade]}</span>
-              )}
-              {on && <span className={`absolute -right-[9px] top-1/2 hidden h-4 w-4 -translate-y-1/2 rotate-45 border-r-2 border-t-2 border-ink lg:block ${tone.bg}`} aria-hidden />}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
   );
 }
 
@@ -217,14 +183,14 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
   const curTone = TONE[cur?.color] || TONE.sky;
 
   return (
-    <section id="assessment" className="scroll-mt-16 px-4 py-14 sm:py-20">
+    <section id="assessment" className="scroll-mt-16 px-4 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionTitle
           no={3}
           tag="수행평가 전시관"
           tone="bg-mint"
           title="학년별 수행평가 🖼️"
-          desc="학년도와 학기를 고르고, 학년 메뉴(넓은 화면은 왼쪽)에서 학년을 골라 수행평가를 살펴봐요. 관련 단원을 누르면 그 단원 자료로 바로 갈 수 있고, 결과물 칸을 누르면 결과물을 올리고 친구들 작품도 볼 수 있는 곳이 열려요."
+          desc="학년도와 학기, 왼쪽의 학년을 골라 수행평가를 살펴봐요. 결과물 칸을 누르면 결과물을 올리고 친구들 작품도 볼 수 있어요."
         >
           <div className="mt-2 flex flex-wrap gap-3">
             <Filter items={yearItems} value={year} onChange={setYear} label="학년도" id="galleryYearPill" />
@@ -233,16 +199,21 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
         </SectionTitle>
 
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8">
-          <div className="shrink-0 lg:w-44">
-            <GradeMenu grades={grades} value={grade} onChange={setGrade} counts={counts} />
-          </div>
+          <nav aria-label="학년 고르기" className="shrink-0 lg:sticky lg:top-20 lg:w-44">
+            <SideMenu
+              title="학년"
+              items={grades.map((g) => ({ value: g.grade, label: g.label, emoji: g.emoji, tone: g.color, count: counts[g.grade] }))}
+              value={grade}
+              onChange={setGrade}
+            />
+          </nav>
 
           <div className={`min-w-0 flex-1 rounded-3xl border-2 border-ink p-3 sm:p-5 ${curTone.soft}`}>
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <span className={`rounded-full border-2 border-ink px-4 py-1 font-jua text-xl shadow-pop-sm sm:text-2xl ${curTone.bg}`}>
                 {cur?.emoji} {cur?.label} 수행평가
               </span>
-              <span className="text-sm text-ink/70">
+              <span className="text-sm text-ink/80">
                 {year}학년도 {semester}학기
               </span>
             </div>
@@ -262,7 +233,7 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
           </motion.div>
         )}
 
-        <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <motion.div layout className="grid gap-5 sm:grid-cols-2">
           <AnimatePresence mode="popLayout">
             {list.map((t, i) => {
               const tone = TONE[t.color] || TONE.sky;
@@ -278,7 +249,7 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
                   transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                   className="card flex flex-col p-3"
                 >
-                  <div className={`dots relative grid aspect-[16/9] place-items-center overflow-hidden rounded-2xl border-2 border-ink ${tone.bg}`}>
+                  <div className={`dots relative grid aspect-[5/2] place-items-center overflow-hidden rounded-2xl border-2 border-ink ${tone.bg}`}>
                     <span className="absolute left-1/2 top-1 h-5 w-16 -translate-x-1/2 -rotate-3 rounded-sm bg-white/70" aria-hidden />
                     <motion.span className="text-6xl drop-shadow-[3px_3px_0_#3D3552]" whileHover={{ scale: 1.15, rotate: 8 }}>
                       {t.emoji}
@@ -288,7 +259,7 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col px-2 pb-1 pt-4">
-                    <h3 className="text-xl leading-snug">{t.title}</h3>
+                    <h3 className="text-[22px] leading-snug">{t.title}</h3>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                       <span className="font-bold text-ink/80">관련 단원</span>
                       {t.units.map((ref) =>
@@ -303,7 +274,7 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
                         )
                       )}
                     </div>
-                    <p className="mt-2 text-sm text-ink/80">{t.desc}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{t.desc}</p>
                     <div className="mt-auto pt-4">
                       <ResultSlot url={t.url} />
                     </div>

@@ -3,6 +3,7 @@ import { BookOpen, FileText, ChevronRight, PackageOpen, Clapperboard, Gamepad2, 
 import { TONE, UNIT_TONES, AREA_TONE } from '../lib/colors';
 import SectionTitle from './SectionTitle';
 import Modal from './Modal';
+import SideMenu from './SideMenu';
 
 function LinkButton({ href, icon: Icon, label, className, onMissing }) {
   if (href) {
@@ -29,16 +30,16 @@ function LinkButton({ href, icon: Icon, label, className, onMissing }) {
 function GameShelf({ games, grade, semester, onOpen }) {
   if (!games?.length) return null;
   return (
-    <div className="mt-12">
+    <div className="mt-8">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="chip -rotate-2 bg-lilac px-3 py-1 text-sm shadow-pop-sm">
           <Gamepad2 size={14} /> <span className="font-jua">문법 게임</span>
         </span>
-        <h3 className="text-2xl">
+        <h3 className="text-xl sm:text-2xl">
           {grade}학년 {semester}학기 놀면서 복습해요
         </h3>
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         {games.map((gm, i) => (
           <motion.article
             key={gm.url}
@@ -54,7 +55,7 @@ function GameShelf({ games, grade, semester, onOpen }) {
             </div>
             <div className="flex flex-1 flex-col gap-2 p-4">
               <h4 className="text-2xl leading-snug">{gm.title}</h4>
-              <p className="text-sm text-ink/80">{gm.desc}</p>
+              <p className="text-[15px] leading-relaxed text-ink/80">{gm.desc}</p>
               <div className="flex flex-wrap gap-1.5">
                 {(gm.chips || []).map((c) => (
                   <span key={c} className="chip bg-white">{c}</span>
@@ -127,112 +128,120 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
   );
 }
 
+const SEM_ITEMS = [
+  { value: '1', label: '1학기', emoji: '🌸', tone: 'peach' },
+  { value: '2', label: '2학기', emoji: '🍁', tone: 'sky' },
+];
+
+function UnitCard({ u, i, empty, onClick }) {
+  const ut = TONE[UNIT_TONES[i % 4]];
+  return (
+    <motion.button
+      onClick={onClick}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: i * 0.06, type: 'spring', stiffness: 260, damping: 22 }}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.98 }}
+      className={`group card flex flex-col overflow-hidden rounded-2xl text-left ${empty ? 'border-dashed' : ''}`}
+    >
+      <div className={`stripes flex items-center gap-3 border-b-2 border-ink px-4 py-3 ${ut.bg} ${empty ? 'border-dashed' : ''}`}>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white font-jua text-xl leading-none shadow-pop-sm">
+          {u.no}
+        </span>
+        <h3 className="min-w-0 flex-1 text-xl leading-snug sm:text-[22px]">{empty ? `${u.no}단원` : u.title}</h3>
+        {u.badge && <span className="chip shrink-0 bg-lilac">{u.badge}</span>}
+        <span className="shrink-0 text-3xl" aria-hidden>{u.emoji}</span>
+      </div>
+      <div className="flex flex-1 flex-col px-4 pb-3 pt-3">
+        {empty ? (
+          <div className="flex flex-1 flex-col items-start gap-2 text-[15px] text-ink/80">
+            <span className="chip bg-butter">
+              <PackageOpen size={12} /> 교과서 준비 중
+            </span>
+            <span>새 교과서가 나오면 단원과 자료가 여기에 채워져요.</span>
+          </div>
+        ) : (
+          <ol className="flex-1 space-y-1.5 text-base leading-snug">
+            {u.lessons.map((l, j) => (
+              <li key={l.title} className="flex items-baseline gap-2">
+                <span className="w-6 shrink-0 font-jua text-ink/60">({j + 1})</span>
+                <span>{l.title}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {!empty && (
+          <span className="mt-3 inline-flex items-center gap-1 self-end rounded-full border-2 border-ink bg-white px-3 py-1 font-jua text-sm shadow-pop-sm transition-transform group-hover:translate-x-1">
+            자료 · 활동지 · 영상 열기 <ChevronRight size={16} strokeWidth={3} />
+          </span>
+        )}
+      </div>
+    </motion.button>
+  );
+}
+
 export default function UnitExplorer({ grades, grade, semester, onGrade, onSemester, openNo, onOpen, notify }) {
   const g = grades.find((x) => x.grade === grade) || grades[0];
   const units = g.semesters[semester] || [];
   const openIdx = units.findIndex((u) => u.no === openNo && u.lessons.length > 0);
   const t = TONE[g.color];
+  const gradeItems = grades.map((x) => ({ value: x.grade, label: x.label, emoji: x.emoji, tone: x.color }));
 
   return (
-    <section id="units" className={`scroll-mt-16 border-y-2 border-ink px-4 py-14 sm:py-20 ${t.soft}`}>
+    <section id="units" className="scroll-mt-16 border-y-2 border-ink bg-white/40 px-4 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionTitle
           no={2}
           tag="단원 탐험"
           tone="bg-butter"
-          title={`${g.emoji} ${g.label} 국어 · 1~4단원`}
-          desc="단원을 누르면 소단원별 교과서 자료, 활동지, 동기 유발 영상 자료로 이동할 수 있어요."
-        >
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <div className="flex rounded-full border-2 border-ink bg-white p-1 shadow-pop-sm" role="tablist" aria-label="학년">
-              {grades.map((x) => (
-                <button
-                  key={x.grade}
-                  role="tab"
-                  aria-selected={x.grade === grade}
-                  onClick={() => onGrade(x.grade)}
-                  className={`relative rounded-full px-3 py-1 font-jua text-sm sm:px-4 sm:text-base`}
-                >
-                  {x.grade === grade && (
-                    <motion.span layoutId="gradePill" className={`absolute inset-0 rounded-full border-2 border-ink ${TONE[x.color].bg}`} />
-                  )}
-                  <span className="relative">{x.label}</span>
-                </button>
-              ))}
+          title="단원별 수업 자료 📚"
+          desc="학년과 학기를 고르고 단원을 누르면 교과서 자료 · 활동지 · 동기 유발 영상을 볼 수 있어요."
+        />
+
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8">
+          {/* 왼쪽 메뉴: 학년 → 학기 */}
+          <nav aria-label="학년·학기 고르기" className="flex shrink-0 flex-col gap-4 lg:sticky lg:top-20 lg:w-44 lg:gap-6">
+            <SideMenu title="학년" items={gradeItems} value={grade} onChange={onGrade} />
+            <SideMenu title="학기" items={SEM_ITEMS} value={semester} onChange={onSemester} size="sm" />
+          </nav>
+
+          {/* 오른쪽: 고른 학년·학기의 단원 */}
+          <div className={`min-w-0 flex-1 rounded-3xl border-2 border-ink p-3 sm:p-5 ${t.soft}`}>
+            <div className="mb-4 flex flex-wrap items-center gap-2 sm:mb-5">
+              <span className={`rounded-full border-2 border-ink px-4 py-1 font-jua text-xl shadow-pop-sm sm:text-2xl ${t.bg}`}>
+                {g.emoji} {g.label} {semester}학기
+              </span>
+              <span className="text-sm text-ink/80">국어 {g.grade}-{semester} · 미래엔(신유식) · {units.length}개 단원</span>
             </div>
-            <div className="flex rounded-full border-2 border-ink bg-white p-1 shadow-pop-sm" role="tablist" aria-label="학기">
-              {['1', '2'].map((s) => (
-                <button key={s} role="tab" aria-selected={s === semester} onClick={() => onSemester(s)} className="relative rounded-full px-3 py-1 font-jua text-sm sm:px-4 sm:text-base">
-                  {s === semester && <motion.span layoutId="semPill" className="absolute inset-0 rounded-full border-2 border-ink bg-butter" />}
-                  <span className="relative">{s}학기</span>
-                </button>
-              ))}
-            </div>
-            <span className="font-jua text-base text-ink/80">국어 {g.grade}-{semester} · 미래엔(신유식)</span>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${grade}-${semester}`}
+                className="grid gap-4 md:grid-cols-2"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.2 }}
+              >
+                {units.map((u, i) => {
+                  const empty = !g.ready || u.lessons.length === 0;
+                  return (
+                    <UnitCard
+                      key={u.no}
+                      u={u}
+                      i={i}
+                      empty={empty}
+                      onClick={() => (empty ? notify(`📦 ${g.grade}학년 ${semester}학기 교과서가 나오면 채워질 거예요!`) : onOpen(u.no))}
+                    />
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+
+            <GameShelf games={g.games?.[semester]} grade={g.grade} semester={semester} onOpen={onOpen} />
           </div>
-        </SectionTitle>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${grade}-${semester}`}
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.25 }}
-          >
-            {units.map((u, i) => {
-              const ut = TONE[UNIT_TONES[i % 4]];
-              const empty = !g.ready || u.lessons.length === 0;
-              return (
-                <motion.button
-                  key={u.no}
-                  onClick={() => (empty ? notify(`📦 ${g.grade}학년 ${semester}학기 교과서가 나오면 채워질 거예요!`) : onOpen(u.no))}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.07, type: 'spring', stiffness: 260, damping: 22 }}
-                  whileHover={{ y: -5 }}
-                  whileTap={{ scale: 0.97 }}
-                  className={`group card flex flex-col overflow-hidden text-left ${empty ? 'border-dashed' : ''}`}
-                >
-                  <div className={`stripes flex items-center justify-between border-b-2 border-ink px-4 py-3 ${ut.bg} ${empty ? 'border-dashed' : ''}`}>
-                    <span className="font-jua text-4xl leading-none">{String(u.no).padStart(2, '0')}</span>
-                    <span className="text-4xl">{u.emoji}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-start gap-2">
-                      <h3 className="text-xl leading-snug">{empty ? `${u.no}단원` : u.title}</h3>
-                      {u.badge && <span className="chip mt-1 shrink-0 bg-lilac">{u.badge}</span>}
-                    </div>
-                    {empty ? (
-                      <div className="mt-3 flex flex-1 flex-col items-start gap-2 text-sm text-ink/80">
-                        <span className="chip bg-butter">
-                          <PackageOpen size={12} /> 교과서 준비 중
-                        </span>
-                        <span>새 교과서가 나오면 단원과 자료가 여기에 채워져요.</span>
-                      </div>
-                    ) : (
-                      <ul className="mt-3 flex-1 space-y-1.5 text-sm">
-                        {u.lessons.map((l, j) => (
-                          <li key={l.title} className="flex items-center gap-1.5">
-                            <span className="font-jua text-ink/70">({j + 1})</span> {l.title}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {!empty && (
-                      <span className="mt-4 inline-flex items-center gap-1 self-end font-jua text-sm text-ink/80 transition-transform group-hover:translate-x-1">
-                        자료 · 활동지 · 영상 열기 <ChevronRight size={16} strokeWidth={3} />
-                      </span>
-                    )}
-                  </div>
-                </motion.button>
-              );
-            })}
-          </motion.div>
-        </AnimatePresence>
-
-        <GameShelf games={g.games?.[semester]} grade={g.grade} semester={semester} onOpen={onOpen} />
+        </div>
       </div>
 
       <UnitModal

@@ -9,6 +9,7 @@
   body {
     @apply bg-cream font-body text-ink antialiased;
     word-break: keep-all;
+    line-height: 1.6;
     /* 모눈종이 배경 */
     background-image:
       linear-gradient(#3d35520a 1px, transparent 1px),
