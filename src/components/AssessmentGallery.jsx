@@ -40,7 +40,7 @@ const siteName = (url) => {
 };
 
 // 수행평가마다 결과물 칸 하나. content.json 의 url 에 퀴즈앤·패들릿 주소를 넣으면 새 탭으로 열려요.
-function ResultSlot({ url }) {
+function ResultSlot({ url, label="결과물" }) {
   const link = url?.trim();
   if (!link) {
     return (
@@ -58,7 +58,7 @@ function ResultSlot({ url }) {
       rel="noopener noreferrer"
       className="flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-pink px-3 py-3 font-jua text-lg shadow-pop-sm transition-transform hover:-translate-y-0.5"
     >
-      <Trophy size={18} strokeWidth={2.5} /> 결과물
+      <Trophy size={18} strokeWidth={2.5} /> {label}
       <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-xs">
         {siteName(link)} <ExternalLink size={12} strokeWidth={2.5} />
       </span>
@@ -127,7 +127,7 @@ function ReadingPortfolio({ data, grade }) {
         </div>
 
         <div className="mt-3">
-          <ResultSlot url={cur?.url} />
+          {cur?.url && <ResultSlot url={cur.url} />}
         </div>
       </div>
     </motion.article>
@@ -142,6 +142,32 @@ const SEMESTERS = [
 // year 가 없는 예전 항목은 2026학년도로 봐요.
 const yearOf = (t) => t.year || 2026;
 const YEAR_TONES = ['bg-lilac', 'bg-mint', 'bg-peach', 'bg-butter'];
+
+const tips = {
+  'g1-energy':'에너지 관련 글에서 핵심 정보와 출처를 확인하고 카드 순서대로 정리해요.',
+  'g1-argue':'주장과 근거가 잘 연결되는지 소리 내어 읽어 봐요.',
+  'g2-hunmin':'네 컷의 흐름 속에서 훈민정음 창제 정신이 드러나는지 확인해요.',
+  'g2-news':'인터뷰 내용과 사진 사용에 동의를 받았는지 확인해요.',
+  'g3-era':'시대적 배경을 보여 주는 사건과 기사 속 사실을 대조해요.',
+  'g3-argue':'예상되는 반론과 그에 대한 답을 생각해 봐요.',
+};
+function TaskGuide({task:t}) {
+  return <div className="mt-auto pt-4">
+    <div className="mb-3 flex flex-wrap gap-2 text-sm">
+      {t.date && <span className="chip bg-sky">실시 {t.date}</span>}
+      {t.deadline && <span className="chip bg-butter">마감 {t.deadline}</span>}
+    </div>
+    <details className="mb-4 rounded-xl bg-cream p-3 text-sm">
+      <summary className="cursor-pointer font-jua text-base">준비물과 제출 방법</summary>
+      <p className="my-2">{tips[t.id] || t.desc}</p>
+      <p>{t.instructions || (t.url ? '아래 결과물 게시판에서 게시 방법을 확인하고 완성한 작품을 올려요. 친구 작품에는 구체적인 칭찬과 질문을 남겨요.' : '제출 방법은 수업 중 선생님 안내를 확인해요.')}</p>
+      {(!t.date || !t.deadline) && <p className="mt-2">일정은 선생님 공지를 확인해요.</p>}
+      {[[t.rubricUrl,'평가 기준표'],[t.exampleUrl,'예시 작품']].map(([url,label])=>url &&
+        <a className="btn mt-3 mr-2 bg-white" href={url} target="_blank" rel="noreferrer" key={label}>{label}</a>)}
+    </details>
+    {t.url && <ResultSlot url={t.url} label="제출 · 작품 감상"/>}
+  </div>;
+}
 
 export default function AssessmentGallery({ tasks, grades, years: yearConf, reading, onUnit, grade }) {
   // 학년도 탭: content.json 의 years.list 와 tasks 에 있는 year 를 모아 최신 학년도부터 보여 줘요.
@@ -227,9 +253,7 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
                       )}
                     </div>
                     <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{t.desc}</p>
-                    <div className="mt-auto pt-4">
-                      <ResultSlot url={t.url} />
-                    </div>
+                    <TaskGuide task={t}/>
                   </div>
                 </motion.article>
               );

@@ -48,81 +48,57 @@
 }
 
 
-/* 교실 입구 */
-:root { --pen: #312c47; --paper:#fffdf6; }
-body { color:var(--pen); background-color:#fffbf2; background-image:radial-gradient(#46345118 1px, transparent 1px); background-size:18px 18px; }
-[data-grade="1"] { --wash:#ffcedb; --edge:#f491aa; }
-[data-grade="2"] { --wash:#bdeedc; --edge:#68c5a4; }
-[data-grade="3"] { --wash:#ded6ff; --edge:#ab98ed; }
-.labbar,.wordmark,.tools,.tools a,.tools button,.wordmark span,.door h2,.enter,.roomtitle,.roomnav a,.todayrow,.terms,.unitbar {display:flex;align-items:center}
-.labbar,.lobby,.classroom{width:min(1080px,92%);margin:auto}
-.labbar {justify-content:space-between;height:86px;font-family:Jua,sans-serif}
-.wordmark {gap:10px;font-size:22px;letter-spacing:-.5px}
-.wordmark span {background:#ffdc66;padding:8px;border-radius:12px;box-shadow:2px 2px var(--pen);border:2px solid;transform:rotate(-7deg)}
-.tools {gap:16px}
-.tools a,.tools button {gap:7px;min-height:42px}
-.tools button {padding:0 14px;background:white;border:2px solid;border-radius:40px;box-shadow:2px 2px var(--pen)}
-.tools button[aria-pressed=true]{background:#ffdaea}
-.intro {text-align:center;margin:clamp(18px,5vh,66px) auto 40px}
-.intro h1 {font-size:clamp(56px,7.3vw,92px);letter-spacing:-.055em;line-height:1.16}
-.intro em {font-style:normal;position:relative;isolation:isolate}
-.intro em::before{content:'';position:absolute;inset:60% -4% 10%;background:#ffda65;transform:rotate(-3deg);border-radius:1em;z-index:-1}
-.intro em::after{content:'✦';position:absolute;right:-.95em;top:-.12em;font-size:.4em;color:#f57596}
-.intro p {margin-top:14px;font-size:19px;font-weight:500}
-.doors {display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
-.door {display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--wash);border:2.5px solid;border-radius:30px;box-shadow:5px 6px 0 var(--pen);padding:24px 14px 28px;transition:transform .18s,box-shadow .18s}
-.door .scout {width:min(84%,230px);transition:transform .24s}
-.door h2 {font-size:44px;justify-content:center;gap:9px;letter-spacing:-.045em;line-height:1.25;margin:12px 0 4px}
-.door small {font:700 12px 'Noto Sans KR',sans-serif;letter-spacing:0;background:#fff9;padding:6px 9px;border-radius:20px}
-.door p {font-weight:500;font-size:16px;letter-spacing:-.04em;margin-bottom:25px}
-.enter {margin-top:auto;justify-content:space-between;gap:28px;padding:10px 20px;font:20px Jua,sans-serif;background:var(--paper);border:2px solid;border-radius:99px;box-shadow:2px 2px var(--pen)}
-.door:hover,.door:focus-visible {transform:translateY(-5px);box-shadow:5px 11px var(--pen)}
-.door:hover .scout {transform:rotate(-5deg)}
-.signature {font-size:14px;text-align:center;color:#6c6278;margin:36px auto}
-.classroom {padding-bottom:70px}
-.roomtitle {justify-content:center;gap:14px;margin:12px 0 22px}
-.roomtitle h1 {font-size:44px;letter-spacing:-.04em}
-.roomtitle .scout {width:100px}
-.roomnav {display:grid;grid-template-columns:repeat(4,1fr);border:2px solid;border-radius:19px;box-shadow:3px 3px var(--pen);background:white;overflow:hidden;margin-bottom:28px}
-.roomnav a {gap:8px;justify-content:center;padding:13px 0;font:21px Jua,sans-serif}
-.roomnav a+a {border-left:2px solid}
-.roomnav a[aria-current],.terms button[aria-pressed=true] {background:var(--wash)}
-.roomnav a:hover {background:var(--wash)}
-.today {background:#fff;border:2px solid;border-radius:20px;padding:16px 22px}
-.todayrow {gap:16px}
-.todayrow h2 {font-size:22px}
-.todayrow select {flex:1;min-width:0;background:#f7f6fa;font-size:16px;padding:10px;border-radius:11px;font-weight:500}
-.unitbar {margin:26px 0 16px;justify-content:space-between}
-.terms {background:white;border-radius:15px;border:2px solid;overflow:hidden}
-.terms button {font:19px Jua,sans-serif;padding:9px 22px}
-.terms button+button {border-left:2px solid}
-.unitgrid .card {box-shadow:2px 3px var(--pen);border-radius:20px}
-.unitgrid .stripes {background:color-mix(in srgb,var(--wash),white 55%)}
-.unitgrid ol {padding-top:3px}
-.unitgrid li {line-height:1.65}
-.unitgrid .card>div:last-child>span:last-child {box-shadow:none;border:0;padding:0;color:#5f516d}
-.classroom #lotto {padding:0}
-@media(max-width:900px){
- .doors{gap:16px}.door p {font-size:14px}.door h2{font-size:35px}.enter{font-size:17px;gap:14px}
-}
-@media(max-width:700px){
- .labbar{height:68px}.wordmark{font-size:17px;gap:7px}.wordmark span{padding:5px}.wordmark svg{width:18px;height:18px}
- .tools{gap:10px;font-size:15px}.tools button{padding:0 10px;min-height:38px}.tools span{display:none}
- .intro{margin:24px auto 28px}.intro p{font-size:16px;margin-top:9px}
- .doors{grid-template-columns:1fr;gap:16px;max-width:480px;margin:auto}
- .door{display:grid;grid-template-columns:30% 1fr auto;gap:10px;text-align:left;padding:14px 12px;box-shadow:3px 4px var(--pen);border-radius:22px;min-height:126px}
- .door .scout{width:100%}.door h2{justify-content:start;font-size:32px;margin:0 0 3px}
- .door p{margin:0;line-height:1.45}.door small{font-size:11px;padding:4px 6px}
- .enter{font-size:0;gap:0;margin:0;padding:8px}.signature{margin:26px 0}
- .roomtitle{margin:10px 0 19px;gap:9px}.roomtitle h1{font-size:32px}.roomtitle .scout{width:70px}
- .roomnav{margin-bottom:20px;border-radius:16px}.roomnav a{flex-direction:column;font-size:16px;gap:5px;padding:11px 0}
- .today{padding:13px}.todayrow{flex-wrap:wrap;gap:9px}.todayrow h2{font-size:17px}
- .todayrow select{flex-basis:55%}.todayrow button {width:100%}
+/* 기존 탐구소의 모눈 배경과 단원별 색을 그대로 사용한다. */
+[data-grade="1"]{--wash:#ffd3df}
+[data-grade="2"]{--wash:#cdefd9}
+[data-grade="3"]{--wash:#e2d6ff}
+.classroom,.extra{max-width:1152px;margin:0 auto 42px;padding:0 16px}
+#class,#today,#units,#assessment,#lotto,#grades,.extra{scroll-margin-top:24px}
+.class-title,.roomnav,.todayrow,.unitbar,.terms,.prompt-link{display:flex;align-items:center}
+.class-title,.unitbar{justify-content:space-between}
+.roomnav{margin:20px 0 24px;border:2px solid;border-radius:18px;overflow:hidden;background:white;box-shadow:3px 3px #3d3552}
+.roomnav a{flex:1;text-align:center;font:21px Jua,sans-serif;padding:14px 0}
+.roomnav a+a{border-left:2px solid}
+.roomnav a[aria-current],.terms button[aria-pressed=true]{background:var(--wash)}
+.roomnav a:hover{box-shadow:inset 0 -5px #3d355236}
+.today,.tree-box{border-radius:22px;border:2px solid;background:#fff;padding:18px 20px}
+.todayrow{gap:16px}
+.todayrow h2{font-size:22px}
+.todayrow select{flex:1;min-width:0;background:#f6f5f9;font-size:16px;padding:11px;border-radius:12px}
+.prompt-link{margin:14px 0;gap:16px;background:#fff4bc;border:2px solid;border-radius:18px;padding:14px 20px;line-height:1.45}
+.prompt-link b{font:20px Jua,sans-serif;white-space:nowrap}
+.prompt-link span{flex:1}
+.unitbar{margin:24px 0 16px}
+.terms{background:white;border-radius:16px;border:2px solid;overflow:hidden}
+.terms button{font:19px Jua,sans-serif;padding:9px 22px}
+.terms button+button{border-left:2px solid}
+.unitgrid{grid-template-columns:minmax(0,1fr)}
+.unitgrid li{line-height:1.65}
+.tree-box{max-width:680px;margin:auto}
+.tree-box.present{position:fixed;inset:0;overflow:auto;z-index:80;max-width:none;border:0;border-radius:0;background:#fff8ee}
+.tree-box.present>div{max-width:950px;margin:0 auto 16px}
+.tree-box.present p.font-jua,.tree-box.present [role=dialog] p{font-size:clamp(22px,3vw,40px)}
+.tree-box.present [role=dialog] p{max-height:40vh}
+.tree-box.present .relative.max-w-sm{max-width:600px}
+@media(min-width:768px){.unitgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ header nav>div{padding:10px 8px!important;gap:5px!important}
+ header nav ul a{padding:5px 8px!important}
+ header nav button[data-bgm-toggle]{padding:5px 7px}
+ header nav button[data-bgm-toggle]>span:last-child{display:none}
+ #top>div:last-child>div:last-child{gap:8px}
+ #top .btn{font-size:16px;padding:8px 12px}
+ #grades .card{min-width:0;padding:12px 4px}
+ .roomnav a{font-size:16px;padding:12px 0}
+ .class-title h2{font-size:19px}
+ .today{padding:13px}.todayrow{flex-wrap:wrap;gap:9px}
+ .todayrow h2{font-size:17px}.todayrow select{flex-basis:50%}.todayrow button{width:100%}
+ .prompt-link{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px 14px}
+ .prompt-link span{grid-row:2}.prompt-link b{font-size:17px}
+ .prompt-link b:last-child{grid-column:2;grid-row:1/3}
  .unitbar{font-size:13px;margin:18px 0 13px}.terms button{font-size:16px;padding:10px 13px}
  .unitgrid .card h3{font-size:18px}.unitgrid li{font-size:15px}
+ .tree-box{padding:12px}
+ #event-rules{padding-inline:0}#lotto td,#lotto th{padding:8px 4px;font-size:14px}
 }
-@media(max-width:370px){.tools a svg{display:none}.wordmark{font-size:15px}.terms button{padding:9px}.door{gap:7px}.door small{display:none}}
-@media(prefers-reduced-motion:reduce){.door,.door .scout{transition:none}}
-.intro h1,.door h2,.roomtitle h1,.wordmark {font-weight:700;font-synthesis:none}
-@media(max-width:370px){.roomnav a{font-size:14px}.unitbar{font-size:12px}.terms button{padding:9px 8px}}
-@media(max-width:430px){#lotto td,#lotto th{padding:8px 4px;font-size:14px} #assessment .card{min-width:0} .unitgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:370px){.roomnav a{font-size:14px}.unitbar{font-size:12px}.terms button{padding:9px 8px}header nav ul a{padding:4px 6px!important} header nav>div>a span:first-child{display:none}}

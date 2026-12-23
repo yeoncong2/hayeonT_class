@@ -50,7 +50,7 @@ function Table({ caption, head, rows, tone }) {
 export default function LottoRules({ lotto }) {
   if (!lotto) return null;
   return (
-    <section id="lotto" className="scroll-mt-16 px-4 py-12 sm:py-16">
+    <section id="event-rules" className="scroll-mt-16 px-4 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl">
         <h2 className="text-3xl">내 성적 맞춰봐!</h2><p className="my-4">{lotto.intro}</p>
 

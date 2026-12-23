@@ -25,13 +25,13 @@ export function Resources({ lesson }) {
 }
 
 // 학년·학기별 게임 칸 (content.json 의 grades[].games["1"|"2"])
-function GameShelf({ games, grade, semester, onOpen }) {
+export function GameShelf({ games, grade, semester, onOpen }) {
   if (!games?.length) return null;
   return (
     <div className="mt-8">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="chip -rotate-2 bg-lilac px-3 py-1 text-sm shadow-pop-sm">
-          <Gamepad2 size={14} /> <span className="font-jua">문법 게임</span>
+          <Gamepad2 size={14} /> <span className="font-jua">복습 게임</span>
         </span>
         <h3 className="text-xl sm:text-2xl">
           {grade}학년 {semester}학기 놀면서 복습해요
@@ -124,7 +124,10 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
 }
 
 function StatusBoxes({ lesson }) {
+  const age = Date.now() - Date.parse(lesson.updatedAt);
   return <span className="ml-auto flex flex-wrap justify-end gap-1">
+    {age >= 0 && age < 7 * 86400000 && available(lesson).length > 0 &&
+      <span className="rounded-lg bg-pink px-2 py-1 text-xs font-bold">NEW</span>}
     {available(lesson).filter(x => x.key !== 'textbook').map(({key,label,on}) =>
       <span key={key} className={'whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold ' + on}>{label}</span>)}
   </span>;
@@ -231,7 +234,6 @@ export default function UnitExplorer({ grades, grade, semester, onSemester, open
               </motion.div>
             </AnimatePresence>
 
-            <GameShelf games={g.games?.[semester]} grade={g.grade} semester={semester} onOpen={onOpen} />
 
       <UnitModal
         unit={g.ready && openIdx >= 0 ? units[openIdx] : null}
