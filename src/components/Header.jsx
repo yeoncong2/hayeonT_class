@@ -124,6 +124,7 @@ export default function Header({ title, subtitle, textbook, onStart }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45 }}
           >
+            <a href="#today" className="btn bg-butter px-5 py-3 text-lg">📌 오늘의 수업</a>
             <button onClick={onStart} className="btn bg-pink-deep px-6 py-3 text-lg text-white [text-shadow:1px_1px_0_#3D3552]">
               <Search size={20} strokeWidth={2.5} /> 탐구 시작하기
             </button>

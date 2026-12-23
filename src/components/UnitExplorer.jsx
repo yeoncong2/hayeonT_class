@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, FileText, ChevronRight, PackageOpen, Clapperboard, Gamepad2, Cloud } from 'lucide-react';
 import { TONE, UNIT_TONES, AREA_TONE } from '../lib/colors';
@@ -5,29 +6,24 @@ import SectionTitle from './SectionTitle';
 import Modal from './Modal';
 import SideMenu from './SideMenu';
 
-function LinkButton({ href, icon: Icon, label, className, onMissing }) {
-  if (href) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        // 한글(HWP) 파일은 브라우저에서 열 수 없어서 바로 내려받게 해요.
-        download={/\.hwpx?$/i.test(href) ? href.split('/').pop() : undefined}
-        className={`btn px-3 py-1.5 text-sm ${className}`}>
-        <Icon size={16} strokeWidth={2.5} /> {label}
-      </a>
-    );
-  }
-  return (
-    <button
-      onClick={onMissing}
-      className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink/40 bg-white px-3 py-1.5 font-jua text-sm text-ink/50"
-    >
-      <Icon size={16} strokeWidth={2.5} /> {label}
-      <span className="rounded-full bg-ink/10 px-1.5 text-xs">준비 중</span>
-    </button>
-  );
+const KINDS = [
+  { key: 'textbook', label: '교과서 자료', icon: BookOpen, on: 'bg-sky' },
+  { key: 'worksheet', label: '활동지', icon: FileText, on: 'bg-butter' },
+  { key: 'video', label: '영상', icon: Clapperboard, on: 'bg-pink' },
+  { key: 'game', label: '복습 게임', icon: Gamepad2, on: 'bg-lilac' },
+];
+const available = (l) => KINDS.filter(({key}) => l[key]?.trim());
+const hasLinks = (u) => u.lessons.some(l => available(l).length);
+
+export function Resources({ lesson }) {
+  const links = available(lesson);
+  if (!links.length) return <span className="text-sm text-ink/70">자료 준비 중</span>;
+  return links.map(({key,label,on,icon: Icon}) => {
+    const href = lesson[key].trim();
+    return <a key={key} href={href} target="_blank" rel="noopener noreferrer"
+      download={/\.hwpx?$/i.test(href) ? href.split('/').pop() : undefined}
+      className={'btn px-3 py-2 text-sm ' + on}><Icon size={16} /> {label}</a>;
+  });
 }
 
 // 학년·학기별 게임 칸 (content.json 의 grades[].games["1"|"2"])
@@ -98,7 +94,7 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
       {unit && (
         <>
           <p className="mb-4 text-sm text-ink/80">
-            {grade}학년 {semester}학기 · 소단원을 골라 교과서 자료, 활동지, 동기 유발 영상 자료{unit.lessons.some((l) => l.game) ? ', 문법 게임' : ''}을 열어 보세요.
+            {grade}학년 {semester}학기 · 소단원별로 등록된 자료를 열어 보세요.
           </p>
           <ol className="space-y-3">
             {unit.lessons.map((l, i) => {
@@ -117,10 +113,7 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
                     <span className={`chip ${at.bg}`}>{l.area}</span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <LinkButton href={l.textbook} icon={BookOpen} label="교과서 자료" className="bg-sky" onMissing={() => notify('📘 교과서 자료를 준비하고 있어요!')} />
-                    <LinkButton href={l.worksheet} icon={FileText} label="활동지" className="bg-butter" onMissing={() => notify('📝 활동지를 준비하고 있어요!')} />
-                    <LinkButton href={l.video} icon={Clapperboard} label="동기 유발 영상 자료" className="bg-pink" onMissing={() => notify('🎬 동기 유발 영상 자료를 준비하고 있어요!')} />
-                    {l.game && <LinkButton href={l.game} icon={Gamepad2} label="문법 게임" className="bg-lilac" />}
+                    <Resources lesson={l} />
                   </div>
                 </motion.li>
               );
@@ -132,49 +125,11 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
   );
 }
 
-// 소단원마다 활동지·영상이 있는지 작은 칸으로 보여 줘요. 있으면 색칠, 없으면 점선 빈칸.
-const KINDS = [
-  { key: 'worksheet', label: '활동지', icon: FileText, on: 'bg-butter' },
-  { key: 'video', label: '영상', icon: Clapperboard, on: 'bg-pink' },
-];
-
 function StatusBoxes({ lesson }) {
-  return (
-    <span className="ml-auto flex shrink-0 gap-1">
-      {KINDS.map(({ key, label, icon: Icon, on }) => {
-        const has = !!lesson[key];
-        return (
-          <span
-            key={key}
-            title={`${label} ${has ? '있음' : '준비 중'}`}
-            aria-label={`${label} ${has ? '있음' : '준비 중'}`}
-            className={`grid h-6 w-6 place-items-center rounded-md border-2 ${has ? `border-ink ${on} text-ink` : 'border-dashed border-ink/35 bg-white text-ink/25'}`}
-          >
-            <Icon size={13} strokeWidth={2.5} />
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-function StatusLegend() {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border-2 border-ink/20 bg-white/70 px-3 py-2 text-sm text-ink/80">
-      <span className="font-jua text-ink">자료 표시</span>
-      {KINDS.map(({ key, label, icon: Icon, on }) => (
-        <span key={key} className="inline-flex items-center gap-1">
-          <span className={`grid h-5 w-5 place-items-center rounded-md border-2 border-ink ${on}`}>
-            <Icon size={11} strokeWidth={2.5} />
-          </span>
-          {label}
-        </span>
-      ))}
-      <span className="inline-flex items-center gap-1">
-        <span className="h-5 w-5 rounded-md border-2 border-dashed border-ink/35 bg-white" /> 준비 중
-      </span>
-    </div>
-  );
+  return <span className="ml-auto flex flex-wrap justify-end gap-1">
+    {available(lesson).filter(x => x.key !== 'textbook').map(({key,label,on}) =>
+      <span key={key} className={'whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold ' + on}>{label}</span>)}
+  </span>;
 }
 
 const SEM_ITEMS = [
@@ -223,7 +178,7 @@ function UnitCard({ u, i, empty, onClick }) {
         )}
         {!empty && (
           <span className="mt-3 inline-flex items-center gap-1 self-end rounded-full border-2 border-ink bg-white px-3 py-1 font-jua text-sm shadow-pop-sm transition-transform group-hover:translate-x-1">
-            자료 · 활동지 · 영상 열기 <ChevronRight size={16} strokeWidth={3} />
+            {hasLinks(u) ? '수업 자료 열기' : '단원 살펴보기'} <ChevronRight size={16} strokeWidth={3} />
           </span>
         )}
       </div>
@@ -233,6 +188,7 @@ function UnitCard({ u, i, empty, onClick }) {
 
 export default function UnitExplorer({ grades, grade, semester, onGrade, onSemester, openNo, onOpen, notify }) {
   const g = grades.find((x) => x.grade === grade) || grades[0];
+  const [only, setOnly] = useState(false);
   const units = g.semesters[semester] || [];
   const openIdx = units.findIndex((u) => u.no === openNo && u.lessons.length > 0);
   const t = TONE[g.color];
@@ -265,7 +221,20 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
               <span className="text-sm text-ink/80">국어 {g.grade}-{semester} · 미래엔(신유식) · {units.length}개 단원</span>
             </div>
 
-            {g.ready && units.some((u) => u.lessons.length) && <StatusLegend />}
+            <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 font-jua">
+              <input type="checkbox" className="h-5 w-5 accent-ink" checked={only} onChange={e => setOnly(e.target.checked)} />
+              자료 있는 단원만 보기 ({units.filter(hasLinks).length})
+            </label>
+            {only && !units.some(hasLinks) && (
+              <div className="card p-5" role="status">
+                <p>이번 학기에 등록된 자료가 없어요.</p>
+                <button className="btn mt-3 bg-butter px-4 py-2" onClick={() => setOnly(false)}>전체 단원 보기</button>
+                {g.semesters[semester === '1' ? '2' : '1']?.some(hasLinks) &&
+                  <button className="btn ml-2 mt-3 bg-mint px-4 py-2" onClick={() => onSemester(semester === '1' ? '2' : '1')}>
+                    {semester === '1' ? '2' : '1'}학기 자료 보기
+                  </button>}
+              </div>
+            )}
 
             <AnimatePresence mode="wait">
               <motion.div
@@ -277,6 +246,7 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
                 transition={{ duration: 0.2 }}
               >
                 {units.map((u, i) => {
+                  if (only && !hasLinks(u)) return null;
                   const empty = !g.ready || u.lessons.length === 0;
                   return (
                     <UnitCard

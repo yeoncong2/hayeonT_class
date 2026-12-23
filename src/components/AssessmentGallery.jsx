@@ -153,7 +153,7 @@ const SEMESTERS = [
 const yearOf = (t) => t.year || 2026;
 const YEAR_TONES = ['bg-lilac', 'bg-mint', 'bg-peach', 'bg-butter'];
 
-export default function AssessmentGallery({ tasks, grades, years: yearConf, reading, onUnit }) {
+export default function AssessmentGallery({ tasks, grades, years: yearConf, reading, onUnit, grade, onGrade: setGrade }) {
   // 학년도 탭: content.json 의 years.list 와 tasks 에 있는 year 를 모아 최신 학년도부터 보여 줘요.
   // 처음 열리는 탭은 years.current(올해 학년도)이고, 없으면 가장 최신 학년도예요.
   const years = useMemo(
@@ -162,7 +162,6 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
   );
   const yearItems = useMemo(() => years.map((y, i) => ({ value: y, label: `${y}학년도`, tone: YEAR_TONES[i % YEAR_TONES.length] })), [years]);
   const [year, setYear] = useState(() => (years.includes(yearConf?.current) ? yearConf.current : years[0] ?? 2026));
-  const [grade, setGrade] = useState(grades[0]?.grade || 1);
   const [semester, setSemester] = useState(2);
 
   // semester 가 없는 예전 항목은 2학기로 봐요.
