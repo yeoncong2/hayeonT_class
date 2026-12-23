@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, FileText, ChevronRight, PackageOpen, Clapperboard, Gamepad2, Cloud } from 'lucide-react';
 import { TONE, UNIT_TONES, AREA_TONE } from '../lib/colors';
-import SectionTitle from './SectionTitle';
 import Modal from './Modal';
-import SideMenu from './SideMenu';
 
 const KINDS = [
   { key: 'textbook', label: '교과서 자료', icon: BookOpen, on: 'bg-sky' },
@@ -132,11 +130,6 @@ function StatusBoxes({ lesson }) {
   </span>;
 }
 
-const SEM_ITEMS = [
-  { value: '1', label: '1학기', emoji: '🌸', tone: 'peach' },
-  { value: '2', label: '2학기', emoji: '🍁', tone: 'sky' },
-];
-
 function UnitCard({ u, i, empty, onClick }) {
   const ut = TONE[UNIT_TONES[i % 4]];
   return (
@@ -186,45 +179,22 @@ function UnitCard({ u, i, empty, onClick }) {
   );
 }
 
-export default function UnitExplorer({ grades, grade, semester, onGrade, onSemester, openNo, onOpen, notify }) {
+export default function UnitExplorer({ grades, grade, semester, onSemester, openNo, onOpen, notify }) {
   const g = grades.find((x) => x.grade === grade) || grades[0];
   const [only, setOnly] = useState(false);
   const units = g.semesters[semester] || [];
   const openIdx = units.findIndex((u) => u.no === openNo && u.lessons.length > 0);
-  const t = TONE[g.color];
-  const gradeItems = grades.map((x) => ({ value: x.grade, label: x.label, emoji: x.emoji, tone: x.color }));
-
   return (
-    <section id="units" className="scroll-mt-16 border-y-2 border-ink bg-white/40 px-4 py-12 sm:py-16">
-      <div className="mx-auto max-w-6xl">
-        <SectionTitle
-          no={2}
-          tag="단원 탐험"
-          tone="bg-butter"
-          title="단원별 수업 자료 📚"
-          desc="학년과 학기를 고르고 단원을 누르면 교과서 자료 · 활동지 · 동기 유발 영상을 볼 수 있어요."
-        />
-
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8">
-          {/* 왼쪽 메뉴: 학년 → 학기 */}
-          <nav aria-label="학년·학기 고르기" className="flex shrink-0 flex-col gap-4 lg:sticky lg:top-20 lg:w-44 lg:gap-6">
-            <SideMenu title="학년" items={gradeItems} value={grade} onChange={onGrade} />
-            <SideMenu title="학기" items={SEM_ITEMS} value={semester} onChange={onSemester} size="sm" />
-          </nav>
-
-          {/* 오른쪽: 고른 학년·학기의 단원 */}
-          <div className={`min-w-0 flex-1 rounded-3xl border-2 border-ink p-3 sm:p-5 ${t.soft}`}>
-            <div className="mb-4 flex flex-wrap items-center gap-2 sm:mb-5">
-              <span className={`rounded-full border-2 border-ink px-4 py-1 font-jua text-xl shadow-pop-sm sm:text-2xl ${t.bg}`}>
-                {g.emoji} {g.label} {semester}학기
-              </span>
-              <span className="text-sm text-ink/80">국어 {g.grade}-{semester} · 미래엔(신유식) · {units.length}개 단원</span>
-            </div>
-
-            <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 font-jua">
+    <section id="units" aria-label="단원별 수업 자료">
+        <div className="unitbar">
+          <div className="terms">
+            {['1','2'].map(s => <button key={s} aria-pressed={s===semester} onClick={()=>onSemester(s)}>{s}학기</button>)}
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 font-bold">
               <input type="checkbox" className="h-5 w-5 accent-ink" checked={only} onChange={e => setOnly(e.target.checked)} />
-              자료 있는 단원만 보기 ({units.filter(hasLinks).length})
+              자료 있는 단원만 ({units.filter(hasLinks).length})
             </label>
+        </div>
             {only && !units.some(hasLinks) && (
               <div className="card p-5" role="status">
                 <p>이번 학기에 등록된 자료가 없어요.</p>
@@ -239,7 +209,7 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${grade}-${semester}`}
-                className="grid gap-4 md:grid-cols-2"
+                className="unitgrid grid gap-5 md:grid-cols-2"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
@@ -262,9 +232,6 @@ export default function UnitExplorer({ grades, grade, semester, onGrade, onSemes
             </AnimatePresence>
 
             <GameShelf games={g.games?.[semester]} grade={g.grade} semester={semester} onOpen={onOpen} />
-          </div>
-        </div>
-      </div>
 
       <UnitModal
         unit={g.ready && openIdx >= 0 ? units[openIdx] : null}

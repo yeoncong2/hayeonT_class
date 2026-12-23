@@ -34,7 +34,7 @@ function read(grade) {
   return '';
 }
 
-export default function Today({ content, grade, onGrade, onUnit, shared }) {
+export default function Today({ content, grade, onSemester, onUnit, shared }) {
   const [choice, setChoice] = useState(() => shared?.id || read(grade));
   const [message, setMessage] = useState('');
   const entries = options(content, grade);
@@ -51,6 +51,7 @@ export default function Today({ content, grade, onGrade, onUnit, shared }) {
 
   function choose(id) {
     setChoice(id);
+    if (id) onSemester(id.split("-")[1]);
     setMessage('');
     if (!id) {
       try { localStorage.removeItem(key(grade)); } catch {}
@@ -67,18 +68,18 @@ export default function Today({ content, grade, onGrade, onUnit, shared }) {
   }
 
   return (
-    <section id="today" aria-label="오늘의 수업" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-6">
-      <div className="card overflow-hidden">
-        <div className="stripes flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-butter px-5 py-4">
-          <h2 className="text-2xl">📌 오늘의 수업</h2>
-          <div className="flex gap-2">
-            {content.grades.map(g => <button key={g.grade} aria-pressed={grade === g.grade}
-              className={'btn px-3 py-2 ' + (grade === g.grade ? 'bg-pink' : 'bg-white')}
-              onClick={() => onGrade(g.grade)}>{g.label}</button>)}
-          </div>
+    <section id="today" aria-label="오늘의 수업" className="today">
+        <div className="todayrow">
+          <h2>오늘의 수업</h2>
+          <select aria-label="오늘의 소단원" value={selected?.id || ''} onChange={e => choose(e.target.value)}>
+            <option value="">{selected ? '선택 해제' : '소단원 선택'}</option>
+            {entries.map(item => <option key={item.id} value={item.id}>
+              {item.semester}학기 {item.unit.no}단원 · {item.lesson.title}{item.ready ? ' ✓' : ''}
+            </option>)}
+          </select>
+          {selected && <button className="btn bg-butter" onClick={copy}>수업 링크 복사</button>}
         </div>
-        <div className="space-y-4 bg-white p-5">
-          {selected && <div>
+        {selected && <div className="mt-4">
             <p className="text-sm">{grade}학년 {selected.semester}학기 · {selected.unit.no}단원 {selected.unit.title}</p>
             <h3 className="my-2 text-2xl">{selected.lesson.title}</h3>
             <div className="flex flex-wrap items-center gap-3">
@@ -88,21 +89,8 @@ export default function Today({ content, grade, onGrade, onUnit, shared }) {
               <button className="btn bg-cream px-3 py-2 text-sm" onClick={() => onUnit(grade, selected.unit)}>단원 전체 보기</button>
             </div>
           </div>}
-          <div className="flex flex-wrap gap-3">
-            <select aria-label="오늘의 소단원" value={selected?.id || ''} onChange={e => choose(e.target.value)}
-              className="min-w-0 w-full flex-1 basis-64 rounded-xl border-2 border-ink bg-cream p-3">
-              <option value="">{selected ? '선택 해제' : '오늘 배울 소단원을 골라요'}</option>
-              {entries.map(item => <option key={item.id} value={item.id}>
-                {item.semester}학기 {item.unit.no}단원 · {item.lesson.title}{item.ready ? ' ✓' : ''}
-              </option>)}
-            </select>
-            {selected && <button className="btn bg-pink px-4 py-2" onClick={copy}>수업 링크 복사</button>}
-          </div>
-          <p className="text-sm text-ink/80">✓ 자료나 결과물 링크가 있어요. 선택은 오늘 이 기기에만 저장돼요. 다른 기기에서는 수업 링크를 열어 주세요.</p>
           <p role="status" className="text-sm">{message}</p>
           {message && selected && <input aria-label="수업 링크" className="w-full rounded-lg bg-cream p-2 text-sm" readOnly value={url.href} onFocus={e => e.target.select()} />}
-        </div>
-      </div>
     </section>
   );
 }

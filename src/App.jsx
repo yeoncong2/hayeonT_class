@@ -1,110 +1,99 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, ClipboardCheck, Sprout, Ticket } from 'lucide-react';
 import Today, { sharedLesson } from './components/Today';
-import Header from './components/Header';
-import GradePicker from './components/GradePicker';
+import Header, { Lobby, Scout } from './components/Header';
 import UnitExplorer from './components/UnitExplorer';
 import AssessmentGallery from './components/AssessmentGallery';
 import LottoRules from './components/LottoRules';
-import Footer from './components/Footer';
 import Toast from './components/Toast';
 import AdminPanel from './components/AdminPanel';
+import TodayQuestion from './vue/TodayQuestion.vue';
+import VueIsland from './components/VueIsland';
 import useContent from './lib/useContent';
 
-// 주소창의 #grade-2 같은 해시로 학년을 바로 열 수 있어요.
-function gradeFromHash() {
-  const fromLink = location.hash.match(/^#grade-([123])$/);
-  if (fromLink) return Number(fromLink[1]);
+const tabs = [
+  ['units', '수업 자료', BookOpen], ['assessment', '수행평가', ClipboardCheck],
+  ['tree', '생각 나무', Sprout], ['lotto', '이벤트', Ticket],
+];
+function lastGrade() {
   try {
-    const last = Number(localStorage.getItem('explorer.grade'));
-    if ([1, 2, 3].includes(last)) return last;
-  } catch { /* 저장이 제한된 브라우저 */ }
-  return 1;
+    const n = Number(localStorage.getItem('explorer.grade'));
+    return [1,2,3].includes(n) ? n : null;
+  } catch { return null; }
+}
+function route() {
+  const match = location.hash.match(/^#grade-([123])(?:\/(units|assessment|tree|lotto))?$/);
+  if (match) return {grade:Number(match[1]), page:match[2] || 'units'};
+  const name = location.hash.slice(1);
+  if (name === 'admin') return {page:name};
+  if (name === 'today' || tabs.some(([key]) => key === name))
+    return {grade:lastGrade() || 1, page:name === 'today' ? 'units' : name};
+  return {};
 }
 
 export default function App() {
-  const [admin, setAdmin] = useState(window.location.hash === '#admin');
+  const {content} = useContent();
+  const [shared, setShared] = useState(() => location.hash !== '#admin' && sharedLesson(content));
+  const [{grade,page}, navigate] = useState(() => shared ? {grade:Number(shared.id[0]),page:'units'} : route());
   useEffect(() => {
-    const on = () => setAdmin(window.location.hash === '#admin');
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
-  }, []);
-  return admin ? <AdminPanel /> : <Site />;
+    if (shared) history.replaceState(null, '', location.pathname + '#grade-' + shared.id[0]);
+    const onHash = () => {
+      setShared(null);
+      navigate(route());
+      window.scrollTo({top:0, behavior:'instant'});
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [shared]);
+  useEffect(() => {
+    if (grade) try { localStorage.setItem('explorer.grade', String(grade)); } catch {}
+  }, [grade]);
+  if (page === 'admin') return <AdminPanel/>;
+  return <>
+    <Header grade={grade}/>
+    {grade ? <Classroom key={grade} {...{grade,page,content,shared}}/> :
+      <Lobby grades={content.grades} last={lastGrade()}/>}
+  </>;
 }
 
-function Site() {
-  const { content, live } = useContent();
-  const [shared, setShared] = useState(() => sharedLesson(content));
-  const [grade, setGrade] = useState(() => shared ? Number(shared.id.split('-')[0]) : gradeFromHash());
-  const [semester, setSemester] = useState(shared?.semester || '1');
-  const [openNo, setOpenNo] = useState(null);
-  const [toast, setToast] = useState('');
+function Classroom({grade, page, content, shared}) {
+  const [semester,setSemester] = useState(() => {
+    const month = Number(new Intl.DateTimeFormat("en", {timeZone:"Asia/Seoul", month:"numeric"}).format(new Date()));
+    return shared?.semester || (month >= 8 || month < 3 ? "2" : "1");
+  });
+  const [openNo,setOpenNo] = useState(null);
+  const [toast,setToast] = useState('');
   const timer = useRef(null);
-
-  const notify = useCallback((msg) => {
+  const notify = useCallback(msg => {
     clearTimeout(timer.current);
     setToast(msg);
-    timer.current = setTimeout(() => setToast(''), 2400);
+    timer.current=setTimeout(() => setToast(''),2400);
   }, []);
-
-  const scrollToUnits = () => document.getElementById('units')?.scrollIntoView({ behavior: 'smooth' });
-
-  useEffect(() => {
-    try { localStorage.setItem('explorer.grade', String(grade)); } catch { /* private mode */ }
-  }, [grade]);
-
-  const changeGrade = (g) => {
-    setGrade(g);
-    setOpenNo(null);
-    if (location.hash.startsWith('#grade-')) history.replaceState(null, '', '#grade-' + g);
-  };
-
-  const pickGrade = (g) => {
-    changeGrade(g);
-    history.replaceState(null, '', `#grade-${g}`);
-    requestAnimationFrame(scrollToUnits);
-  };
-
-  // 수행평가 카드의 관련 단원을 누르면 그 단원 창을 바로 열어 줘요.
-  const showUnit = (g, ref) => {
-    setGrade(g);
-    history.replaceState(null, '', `#grade-${g}`);
-    if (ref?.semester) {
-      setSemester(String(ref.semester));
-      setOpenNo(ref.no);
-    }
-    requestAnimationFrame(scrollToUnits);
-  };
-
-  useEffect(() => {
-    if (shared) {
-      history.replaceState(null, '', location.pathname + '#today');
-      setShared(null);
-      requestAnimationFrame(() => document.getElementById('today')?.scrollIntoView());
-    }
-    if (/^#grade-\d/.test(window.location.hash)) setTimeout(scrollToUnits, 300);
-  }, []);
-
-  return (
-    <div className="min-h-screen overflow-x-hidden">
-      <Header {...content.site} onStart={() => document.getElementById('grades')?.scrollIntoView({ behavior: 'smooth' })} />
-      <main>
-        <Today key={grade} shared={shared?.id.startsWith(grade + '-') ? shared : null} content={content} grade={grade} onGrade={changeGrade} onUnit={showUnit} />
-        <GradePicker grades={content.grades} current={grade} onPick={pickGrade} />
-        <UnitExplorer
-          grades={content.grades}
-          grade={grade}
-          semester={semester}
-          onGrade={changeGrade}
-          onSemester={setSemester}
-          openNo={openNo}
-          onOpen={setOpenNo}
-          notify={notify}
-        />
-        <AssessmentGallery grade={grade} onGrade={changeGrade} tasks={content.tasks} years={content.years} grades={content.grades} reading={content.readingPortfolio} onUnit={showUnit} />
-        <LottoRules lotto={content.lotto} />
-      </main>
-      <Footer title={content.site.title} questions={content.questions} live={live} />
-      <Toast message={toast} />
-    </div>
-  );
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (page !== 'units') setOpenNo(null); }, [page]);
+  function showUnit(g,ref) {
+    if (!ref?.no || g !== grade) return;
+    if (ref.semester) setSemester(String(ref.semester));
+    setOpenNo(ref.no);
+    if (page !== 'units') location.hash = 'grade-' + grade;
+  }
+  return <main className="classroom" data-grade={grade}>
+    <div className="roomtitle"><Scout grade={grade}/><h1>{grade}학년 국어</h1></div>
+    <nav aria-label="교실 메뉴" className="roomnav">
+      {tabs.map(([id,title,Icon]) => <a key={id} aria-current={id===page ? 'page' : undefined}
+        href={'#grade-'+grade+(id==='units' ? '' : '/'+id)}><Icon size={19}/>{title}</a>)}
+    </nav>
+    {page==='units' && <>
+      <Today {...{content,grade,shared}} onUnit={showUnit} onSemester={setSemester}/>
+      <UnitExplorer grades={content.grades} {...{grade,semester,openNo,notify}} onSemester={setSemester} onOpen={setOpenNo}/>
+    </>}
+    {page==='assessment' && <AssessmentGallery grades={content.grades} grade={grade} tasks={content.tasks} years={content.years}
+      reading={content.readingPortfolio} onUnit={showUnit}/>}
+    {page==='tree' && <section className="mx-auto max-w-2xl rounded-3xl border-2 border-ink bg-white p-5 sm:p-8">
+      <p className="mb-4 font-bold">전 학년 공통 질문</p>
+      <VueIsland component={TodayQuestion} props={{questions:content.questions}}/>
+    </section>}
+    {page==='lotto' && <LottoRules lotto={content.lotto}/>}
+    <Toast message={toast}/>
+  </main>;
 }
