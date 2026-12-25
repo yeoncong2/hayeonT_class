@@ -1,11 +1,10 @@
 import { motion } from 'framer-motion';
 import { ChevronDown, Printer } from 'lucide-react';
-import SectionTitle from './SectionTitle';
 
 function Box({ tone, title, children, i = 0 }) {
   return (
     <motion.div
-      className="card p-5 sm:p-6"
+      className="card min-w-0 p-4 sm:p-6"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -51,11 +50,11 @@ function Table({ caption, head, rows, tone }) {
 export default function LottoRules({ lotto }) {
   if (!lotto) return null;
   return (
-    <section id="lotto" className="scroll-mt-16 px-4 py-12 sm:py-16">
+    <section id="event-rules" className="scroll-mt-16 px-4 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl">
-        <SectionTitle no={4} tag="내 성적 맞춰봐" tone="bg-lilac" title="🍀 내 성적 맞춰봐! 성적 예측 로또" desc={lotto.intro} />
+        <h2 className="text-3xl">내 성적 맞춰봐!</h2><p className="my-4">{lotto.intro}</p>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Box tone="bg-pink" title="① 참여 방법" i={0}>
             <ol className="space-y-2.5">
               {lotto.steps.map((s, i) => (
@@ -128,3 +127,4 @@ export default function LottoRules({ lotto }) {
     </section>
   );
 }
+

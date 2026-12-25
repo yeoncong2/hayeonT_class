@@ -4,12 +4,13 @@
 // 표가 아직 없거나 연결이 안 되면 이 기기에만 저장하는 연습 모드로 조용히 바뀌어요.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
-  BODY_MAX, DEMO, NICK_MAX, checkAnswer, clean, dayKeyOf, fetchAnswers, postAnswer, readLocal, saveLocal,
+  BODY_MAX, NICK_MAX, checkAnswer, clean, dayKeyOf, fetchAnswers, postAnswer, readLocal, saveLocal,
 } from '../lib/answers';
 
-const props = defineProps({ questions: { type: Array, default: () => [] } });
+const props = defineProps({ grade: Number, offset: Number, present: Boolean, questions: { type: Array, default: () => [] } });
 
 const now = new Date();
+now.setDate(now.getDate() - props.offset);
 const dayKey = dayKeyOf(now);
 const dayNumber = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
 const dateLabel = now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
@@ -36,7 +37,10 @@ const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >
 // ---- 상태 ---------------------------------------------------------------------
 const mode = ref('loading'); // loading | live | local
 const answers = ref([]); // 오래된 순
-const mineKey = `answer-tree-mine-${dayKey}`;
+const prefix = '[' + props.grade + '학년] ';
+const belongs = r => props.grade ? r.question?.startsWith(prefix) : !/^\[[123]학년\] /.test(r.question || '');
+const localDay = props.grade ? dayKey+'-g'+props.grade : dayKey;
+const mineKey = `answer-tree-mine-${localDay}`;
 const readJSON = (k, d) => {
   try {
     return JSON.parse(localStorage.getItem(k) || 'null') ?? d;
@@ -52,7 +56,13 @@ const writeJSON = (k, v) => {
 const mine = ref(new Set(readJSON(mineKey, [])));
 const fresh = ref(new Set()); // 방금 열린 열매(톡 튀어나오는 효과)
 
-const shown = computed(() => (answers.value.length ? answers.value : DEMO));
+const shown = computed(() => answers.value);
+const hearts = ref(new Set(readJSON('hearts-'+localDay, [])));
+function heart(id) {
+  if (hearts.value.has(id)) hearts.value.delete(id);
+  else hearts.value.add(id);
+  writeJSON('hearts-'+localDay,[...hearts.value]);
+}
 // 나무에는 최근 SLOTS 개만 달려요. n번째 답은 늘 (n % SLOTS) 자리에 열려서, 새 열매가 가장 오래된 열매 자리를 이어받아요.
 const fruits = computed(() => {
   const list = shown.value;
@@ -79,14 +89,15 @@ const timeLabel = (iso) =>
 // ---- 불러오기 -------------------------------------------------------------------
 const load = async () => {
   try {
-    const rows = await fetchAnswers(dayKey);
+    const rows = (await fetchAnswers(dayKey)).filter(belongs);
+    if (selected.value && !rows.some(r=>r.id===selected.value.id)) selected.value=null;
     const before = new Set(answers.value.map((a) => a.id));
     if (mode.value === 'live') rows.forEach((r) => !before.has(r.id) && fresh.value.add(r.id));
     answers.value = rows;
     mode.value = 'live';
   } catch {
     if (mode.value !== 'live') {
-      answers.value = readLocal(dayKey);
+      answers.value = readLocal(localDay);
       mode.value = 'local';
     }
   }
@@ -113,7 +124,7 @@ const busy = ref(false);
 const cooldown = ref(false);
 
 const submit = async () => {
-  if (busy.value || cooldown.value) return;
+  if (!props.grade || props.offset || props.present || busy.value || cooldown.value) return;
   const nick = clean(nickname.value, NICK_MAX).replace(/\n/g, ' ');
   const text = clean(body.value, BODY_MAX);
   const problem = checkAnswer(nick, text);
@@ -126,7 +137,7 @@ const submit = async () => {
   let row;
   if (mode.value === 'live') {
     try {
-      row = await postAnswer({ questionKey: dayKey, question: question.value, nickname: nick, body: text });
+      row = await postAnswer({ questionKey: dayKey, question: prefix + question.value, nickname: nick, body: text });
     } catch {
       notice.value = '앗, 지금은 열매를 달 수 없어요. 잠시 뒤에 다시 해 볼까요?';
       busy.value = false;
@@ -136,7 +147,7 @@ const submit = async () => {
     row = { id: `local-${Date.now()}`, nickname: nick, body: text, created_at: new Date().toISOString() };
   }
   if (!answers.value.some((a) => a.id === row.id)) answers.value = [...answers.value, row];
-  if (mode.value === 'local') saveLocal(dayKey, answers.value);
+  if (mode.value === 'local') saveLocal(localDay, answers.value);
   mine.value = new Set([...mine.value, row.id]);
   writeJSON(mineKey, [...mine.value]);
   writeJSON('answer-tree-nick', nick);
@@ -152,7 +163,7 @@ const submit = async () => {
 <template>
   <div>
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <span class="chip bg-pink">💬 오늘의 질문</span>
+      <span class="chip bg-pink">💬 {{ offset ? "지난 질문" : "오늘의 질문" }}</span>
       <span class="font-jua text-base text-ink/80">{{ dateLabel }}</span>
     </div>
 
@@ -163,7 +174,7 @@ const submit = async () => {
     <!-- 생각 나무 -->
     <div class="relative mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-sky/50">
       <div class="flex items-center justify-between px-4 pt-3">
-        <span class="font-jua text-base">🌳 우리 반 생각 나무</span>
+        <span class="font-jua text-base">🌳 {{ grade ? grade+"학년" : "기존 공통" }} 생각 나무</span>
         <span class="chip bg-white">열매 {{ answers.length }}개</span>
       </div>
 
@@ -237,6 +248,9 @@ const submit = async () => {
               </span>
             </div>
             <p class="max-h-32 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed">{{ selected.body }}</p>
+            <button v-if="!present" type="button" class="chip mt-2 bg-pink" :aria-pressed="hearts.has(selected.id)" @click="heart(selected.id)">
+              {{ hearts.has(selected.id) ? '♥ 공감했어요' : '♡ 공감' }} · 이 기기
+            </button>
           </div>
         </Transition>
       </div>
@@ -244,7 +258,7 @@ const submit = async () => {
       <p class="px-4 pb-3 text-center text-xs text-ink/70">
         <template v-if="mode === 'loading'">나무를 깨우는 중…</template>
         <template v-else-if="mode === 'local'">🌱 연습 모드: 지금은 내 열매가 이 기기에만 보여요.</template>
-        <template v-else-if="!answers.length">아직 열매가 없어요. 첫 열매를 달아 볼까요?</template>
+        <template v-else-if="!answers.length">아직 열매가 없어요.</template>
         <template v-else>열매를 눌러 친구의 생각을 읽어 보세요.</template>
       </p>
     </div>
@@ -258,8 +272,8 @@ const submit = async () => {
       </li>
     </ul>
 
-    <!-- 내 열매 달기 -->
-    <form class="mt-4 grid gap-2" @submit.prevent="submit">
+    <p v-if="!present && !offset && grade" class="mt-3 text-sm">다른 사람도 볼 수 있어요. 이름과 개인 정보는 쓰지 마세요.</p>
+    <form v-if="grade && !offset && !present" class="mt-4 grid gap-2" @submit.prevent="submit">
       <div class="grid grid-cols-[minmax(0,9rem)_1fr] items-end gap-2">
         <label class="block">
           <span class="mb-1 block text-sm font-medium text-ink/80">별명</span>
@@ -345,3 +359,4 @@ const submit = async () => {
   }
 }
 </style>
+
