@@ -459,7 +459,8 @@
                 "area": "문법",
                 "textbook": "",
                 "worksheet": "",
-                "video": ""
+                "video": "",
+                "game": "games/sentence-dragon/index.html"
               },
               {
                 "title": "설득 전략 분석하며 듣기",
@@ -560,6 +561,27 @@
                 "video": ""
               }
             ]
+          }
+        ]
+      },
+      "games": {
+        "1": [
+          {
+            "title": "문장 드래곤",
+            "emoji": "🐉",
+            "desc": "매일 문장 미션 5개를 풀고 나만의 드래곤을 키워요. 문장의 짜임을 살피고, 표현에 따라 달라지는 효과를 비교해 보세요.",
+            "url": "games/sentence-dragon/index.html",
+            "chips": [
+              "홑문장과 겹문장",
+              "이어진문장",
+              "안은문장",
+              "표현 효과"
+            ],
+            "unit": {
+              "no": 2,
+              "lesson": "문장의 짜임과 표현 효과"
+            },
+            "time": "매일 5~10분"
           }
         ]
       }

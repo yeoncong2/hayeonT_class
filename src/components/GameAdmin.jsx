@@ -18,6 +18,14 @@ const topTags = (state) =>
 
 // 게임마다 표의 칸(parts)과 마지막 칸(extra)을 정해요.
 const GAMES = {
+  'sentence-dragon': {
+    title: '문장 드래곤', grade: 3, semester: 1, total: 60, doneLabel: '60문제 완료',
+    parts: ['주어·서술어', '홑·겹문장', '이어진문장', '안긴문장 찾기', '절의 종류', '표현 효과'].map((head, i) => ({
+      head, csv: head, max: 10,
+      count: (s) => Object.keys(s?.done || {}).filter((key) => s.done[key] && key.startsWith(`D${i + 1}-`)).length,
+    })),
+    extra: { head: '미션 완료일 / 복습 필요', csv: ['미션 완료일 수', '복습 필요 문항 수'], cells: (s) => [s?.sessions || 0, countOf(s?.wrong)] },
+  },
   'sarajin-munbeop': {
     title: '사라진 문법 열쇠', grade: 1, semester: 2, total: 75, doneLabel: '탈출',
     parts: ['품사의 방', '단어 분류의 방', '단어 공방'].map((x, i) => ({ head: `${i + 1}번 방`, csv: `${i + 1}번 방(${x})`, max: 25, count: (s) => roomDone(s, i + 1) })),
