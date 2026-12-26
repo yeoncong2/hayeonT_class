@@ -55,8 +55,8 @@ canvas:focus-visible{outline-offset:-4px}
 #name{left:20px;top:20px;text-align:left;padding:11px 16px;line-height:1.35}
 #name b{font-size:1.1rem}#name small{display:block;font-size:.78rem;margin-top:3px}
 #dress{right:20px;top:20px;font-size:.88rem;padding:10px 15px}
-#hatch{bottom:18px;left:50%;translate:-50%;white-space:nowrap;background:var(--gold);box-shadow:0 4px #b47a2e;padding:11px 23px;color:#472f14;animation:bounce 1.8s infinite}
-@keyframes bounce{50%{transform:translateY(-5px)}}
+#hatch{bottom:18px;left:50%;translate:-50%;white-space:nowrap;background:var(--gold);box-shadow:0 4px #b47a2e;padding:11px 23px;color:#472f14;animation:hatchGlow 1.8s infinite}
+@keyframes hatchGlow{50%{box-shadow:0 4px #b47a2e,0 0 0 7px #fff4cf65,0 0 20px #ffe598}}
 #bubble{top:20%;left:50%;translate:-50%;padding:8px 14px;text-align:center;font-size:.92rem;font-weight:750;pointer-events:none}
 #bubble:empty{display:none}
 #bubble:after{content:'';position:absolute;top:100%;left:48%;border:8px solid transparent;border-top-color:white}
