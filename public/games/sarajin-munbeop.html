@@ -1262,7 +1262,7 @@ window.Cloud = (function(){
     const name = inp('lg-name', {maxlength:'10', autocomplete:'off', placeholder:'이름', value: saved.name || ''});
     const pin = inp('lg-pin', {type:'password', inputmode:'numeric', maxlength:'4', autocomplete:'off', placeholder:'숫자 4자리'});
     const err = el('p', {class:'login-err', role:'alert'}, msg || '');
-    const go = el('button', {class:'btn big primary', type:'submit'}, '🔑 입장하기');
+    const go = el('button', {class:'btn big primary', type:'submit'}, '박물관 입장하기 →');
     const form = el('form', {class:'login-box paper', onsubmit: async e => {
       e.preventDefault();
       const w = { no: no.value.trim(), name: name.value.trim().replace(/[<>]/g, ''), pin: pin.value.trim() };
@@ -1274,7 +1274,7 @@ window.Cloud = (function(){
       go.disabled = false;
       if (res) { err.textContent = res; }
     }},
-      el('h2', {class:'screen-title', style:{marginTop:0}}, '👤 누가 탐험하나요?'),
+      el('h2', {class:'screen-title', style:{marginTop:0}}, keyIcon(), '탐험가 입장권'),
       el('p', {class:'login-help'}, '학번과 이름, 비밀번호를 적으면 다른 기기에서도 이어서 할 수 있어요.', el('br'),
         el('b', {}, '처음'), '이면 지금 적은 숫자 4자리가 내 비밀번호가 돼요. 꼭 기억해 두세요!'),
       el('label', {for:'lg-no'}, '학번 (학년 1자리 + 반 2자리 + 번호 2자리)'), no,
@@ -1284,7 +1284,7 @@ window.Cloud = (function(){
       el('div', {class:'btn-row center'}, go),
       el('p', {class:'login-help small'}, '서버에는 학번, 이름, 게임 진행 기록만 저장돼요. 비밀번호를 잊으면 선생님께 초기화를 부탁하세요.'),
       el('div', {class:'btn-row center'},
-        el('button', {class:'btn secondary', type:'button', onclick: () => practice()}, '연습만 할래요 (이 기기에만 저장)')));
+        el('button', {class:'btn secondary', type:'button', onclick: () => practice()}, '연습 모드 · 이 기기에만 저장')));
     mount(el('main', {class:'start'}, el('div', {class:'start-bg', 'aria-hidden':'true'}),
       el('div', {class:'start-top'}, el('p', {class:'kicker'}, '문법 박물관 방탈출'), el('h1', {}, '사라진 문법 열쇠')),
       el('div', {class:'start-bottom'}, form)));
@@ -1398,6 +1398,244 @@ window.Cloud = (function(){
 .student-bar{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:center; margin:0 auto 1rem; padding:.5rem .9rem; border-radius:999px; background:rgba(255,255,255,.12); width:fit-content; max-width:100%}
 </style>
 
+<style id="museum-light">
+/* 달빛 아래 문법 박물관 */
+:root{--font-display:"Nanum Myeongjo","Batang","Noto Serif CJK KR",serif;--night:#090f21;--night-3:#1d2c48;--gold:#edc273;--gold-2:#ffe1a0;--rim:#bb9050;--text-2:#d3cfbf;--ink-3:#68563d}
+body{background:#080e1b}
+#app{min-height:100svh;isolation:isolate;position:relative}
+#app:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a122ac9,#0a0f1bee),var(--start-image) center/cover}
+.hud{background:#091326f5;border-color:#7b623c;box-shadow:0 5px 20px #0005}
+.hud .btn,.btn.small{font-size:.84rem}
+.btn{border-radius:9px;transition:transform .2s,box-shadow .2s}
+.btn.primary{background:linear-gradient(170deg,#fff0b0,#edba5e 64%,#d99d40);border:1px solid #f6d48e;box-shadow:0 4px 0 #80531e,0 8px 18px #0004}
+.btn.secondary{background:linear-gradient(#213553,#13213e);border:1px solid #ae905c;box-shadow:0 3px 0 #070e22}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.6}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(395px,36%);align-items:center;align-content:center;min-height:100svh;gap:2vw;padding:26px 4vw}
+.start-bg{background:linear-gradient(90deg,#050e2022 38%,#070e20e6 70%,#081125 97%),linear-gradient(0deg,#0508159c,transparent 25%,transparent 65%,#05091cdd),var(--start-image) left 37% center/cover}
+.start-top{background:none;backdrop-filter:none;align-self:start;margin:3vh auto 0;padding:0;max-width:670px;border:0;pointer-events:none}
+.start h1{font-size:clamp(2rem,4.3vw,4.7rem);letter-spacing:-.045em;text-shadow:0 3px #5b350d,0 6px 18px #000,0 0 38px #03091a}
+.start-top .kicker{display:flex;align-items:center;justify-content:center;gap:14px;color:#fff1be;font-size:.94rem;text-shadow:1px 2px 5px black}
+.start-top .kicker:before,.start-top .kicker:after{content:"";width:54px;height:1px;background:#efc373}
+.start .story{background:#080e20c9;padding:14px 20px;border-radius:10px;font-size:.98rem}
+.start-bottom{padding:22px;border-radius:20px;background:#0e1b33f5;backdrop-filter:none;box-shadow:0 26px 50px #0009,0 0 0 4px #121422,inset 0 0 0 5px #0e1b33,inset 0 0 0 6px #a48a5266}
+.start-bottom:has(.login-box){padding:0;border:0;background:none}
+.login-box,.paper,.letter{background:radial-gradient(ellipse at top left,#fffdf4,#faf2dc 80%,#f1dfb9);box-shadow:inset 0 0 0 5px #fffae6,inset 0 0 0 6px #ae82496e,0 5px #b6975e,0 12px 32px #0008}
+.login-box{padding:24px 30px;position:relative}
+.login-box h2{font-size:1.56rem;display:flex;align-items:center;gap:12px}
+.login-box h2 svg{width:54px;filter:drop-shadow(0 2px #904e17);transform:rotate(-28deg)}
+.login-help{font-size:.84rem}
+.login-box label{font-size:.85rem;margin:.55rem 0 .18rem}
+.login-input{font-size:1rem;padding:9px 12px;border:1px solid #bca472;box-shadow:inset 0 2px 4px #5f39171a;background:#fffdf8}
+.login-err:empty{min-height:0;margin:12px}
+.login-box .btn,.start-bottom>.btn-row:first-of-type .btn{width:100%}
+.login-box .btn.big{min-height:52px}
+.login-box .btn.secondary{font-size:.86rem;min-height:44px}
+.login-help.small{opacity:1;color:#614e33;margin-bottom:12px}
+.start-info{font-size:.87rem;gap:4px 12px}
+.start-bottom .btn.big{width:100%;min-height:52px;padding:10px}
+.start-bottom .sub-actions .btn{font-size:.85rem;padding:8px 14px;min-height:44px}
+.fireflies{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fireflies i{position:absolute;width:3px;height:3px;background:#fff3b0;box-shadow:0 0 6px 2px #ffc43a94;border-radius:100%;animation:floatSpeck 8s linear infinite}
+@keyframes floatSpeck{0%{opacity:0;transform:translate(0,40px)}30%,60%{opacity:.88}100%{opacity:0;transform:translate(22px,-85px)}}
+.start-bg:after,.museum-map:after{content:"";position:absolute;inset:0;background:radial-gradient(circle 180px at var(--spot-x,42%) var(--spot-y,48%),#ffcb672e,transparent);pointer-events:none;mix-blend-mode:screen}
+.wrap,.start-bottom,.start-top,.feedback.show,.modal,.hint-box:not([hidden]){animation:unfold .38s ease-out}
+@keyframes unfold{from{opacity:0;transform:perspective(900px) translateY(14px) rotateX(-4deg)}to{opacity:1;transform:none}}
+@keyframes pageFlip{from{transform:perspective(1300px) rotateY(-15deg);opacity:.2}to{transform:none;opacity:1}}
+.letter,.concept-page>div,.choice-list,.act-paper{transform-origin:left;animation:pageFlip .35s ease-out}
+.letter{border-radius:3px 18px 5px 12px;transform:rotate(-1deg)}
+.story-card{padding-top:7vh}
+.grand{max-width:1240px}
+.hall-title,.shelf-label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.hall-title p,.collection p{font-size:.92rem;margin:0;color:#ede1c6}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,26%);gap:20px;margin:12px 0 20px}
+.museum-map{position:relative;align-self:center;isolation:isolate;aspect-ratio:3/2;background:var(--start-image) center/100% 100%;border-radius:16px;border:2px solid #c79d54;box-shadow:0 20px 42px #010512aa,0 0 0 5px #261d1a,inset 0 0 50px 10px #060613b5;overflow:hidden}
+.museum-map:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 4% 30%,#ffaf443d,transparent 14%),radial-gradient(circle at 96% 26%,#ffaf4447,transparent 16%);animation:flicker 3s ease-in-out infinite alternate}
+@keyframes flicker{to{opacity:.48}}
+.pin{position:absolute;transform:translate(-50%,-50%);border:none;background:transparent;display:grid;justify-items:center;color:#fff6d7;padding:2px;gap:5px;z-index:2}
+.pin[data-stop="1"]{left:17%;top:47%}.pin[data-stop="2"]{left:50%;top:66%}.pin[data-stop="3"]{left:82%;top:48%}.pin[data-stop="4"]{left:50%;top:28%}
+.pin span,.emblem{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;color:#f9db97;font-weight:bold;background:linear-gradient(140deg,#283955,#0d1525);border:2px solid #ceb27a;box-shadow:inset 0 0 0 3px #132338,0 3px 0 #654725,0 6px 10px #0008}
+.pin span{transition:transform .3s;position:relative}
+.pin b{font-size:.82rem;white-space:nowrap;background:#0a162af2;border:1px solid #c49e5b;border-radius:6px;padding:2px 9px}
+.pin.available span,.route.available .emblem{background:radial-gradient(circle at 35% 25%,#fffad3,#edb441 65%,#91521e);color:#45240c;border-color:#ffe7a0;box-shadow:0 0 23px #ffb626bf,0 3px 0 #936329}
+.pin.available span:before{content:"";position:absolute;inset:-4px;border:2px solid #ffda74;border-radius:100%;animation:sonar 2.6s ease-out infinite}
+@keyframes sonar{to{transform:scale(1.7);opacity:0}}
+.pin.lit span{transform:translateY(-6px) scale(1.12)}
+.pin.lit b{color:#fff;background:#0b372f;border-color:#98ecd0}
+.pin .emblem svg,.emblem svg{width:32px}
+.departing .pin.lit span{animation:unlock .42s both}
+@keyframes unlock{to{transform:rotateY(180deg) scale(2.5);box-shadow:0 0 80px 40px #ffe08d;opacity:0}}
+.itinerary{display:grid;grid-template-rows:repeat(4,1fr);gap:10px}
+.route{border-radius:12px;border:1px solid #726144;padding:12px;display:flex;text-align:left;align-items:center;gap:12px;color:#f6ecd7;background:linear-gradient(150deg,#192b47,#0a1528);box-shadow:0 5px #050c18;transition:.25s}
+.route.lit{border-color:var(--gold);transform:translateX(-5px);background:linear-gradient(150deg,#214352,#122440)}
+.route .emblem{flex:none}
+.route-content{flex:1}
+.route-content b{display:block;font-size:1.05rem}
+.route small,.count{font-size:.79rem;color:var(--text-2)}
+.route.available small,.route.available .count{color:#ffe397}
+.rail{height:5px;border-radius:8px;background:#050c1d;display:block;overflow:hidden;margin-top:9px}
+.rail i{display:block;height:100%;background:#67dec1}
+.collection{display:flex;align-items:center;gap:24px;padding:12px 20px;border-top:1px solid #8c743e}
+.collection h3{font-family:var(--font-display);color:var(--gold-2);margin:0 0 5px}
+.collection .keysvg{width:165px;margin:0;flex:none}
+
+/* 바닥과 전시물의 각 면은 각각 다른 깊이에 놓인다. */
+.showcase{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2%;padding:46px 4% 24px;margin:22px auto 14px;background:linear-gradient(#02061066,#0106119c 60%,#100905 75%),var(--start-image) center 28%/cover;border-radius:16px;box-shadow:inset 0 0 0 2px #af894aaa,inset 0 0 35px #01030a,0 8px 28px #030712;overflow:hidden;perspective:1200px}
+.showcase:before{content:"";position:absolute;inset:48% -20% -42%;background:repeating-linear-gradient(177deg,#613c2000 0 6px,#26140736 7px 9px),linear-gradient(90deg,#371f17,#b9753c,#512810);box-shadow:0 0 0 10px #533423,inset 0 0 30px 20px #371f17;transform:rotateX(59deg);z-index:-2}
+.showcase:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 48% 90% at center top,#ffd2704d,transparent);z-index:-1}
+.artifact{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;color:#fff0bf;background:none;border:0;padding:0;perspective:820px;--cover:#166053;--side:#062b2b;--tilt:-14deg;--depth:22px}
+.artifact:nth-child(2){--cover:#854031;--side:#47221b;--tilt:-8deg}
+.artifact:nth-child(3){--cover:#304c86;--side:#152749;--tilt:0deg}
+.artifact:nth-child(4){--cover:#683866;--side:#381832;--tilt:8deg}
+.artifact:nth-child(5){--cover:#85552b;--side:#412817;--tilt:14deg}
+.model{width:72%;max-width:140px;aspect-ratio: .79;position:relative;display:block;transform-style:preserve-3d;transform:rotateX(-12deg) rotateY(var(--tilt));transition:transform .48s cubic-bezier(.25,.85,.25,1.25);margin-bottom:10px}
+.model>*{position:absolute;display:block}
+.artifact:before{content:"";position:absolute;bottom:65px;width:85%;height:26px;background:#080508cc;border-radius:50%;filter:blur(7px)}
+.artifact[aria-pressed=true]:before{background:#ffcc54;box-shadow:0 -20px 45px 10px #fbcc5a6b}
+.artifact[aria-pressed=true] .model{transform:translateY(-13px) translateZ(38px) rotateX(-5deg) rotateY(-6deg)}
+@media(hover:hover){.artifact:hover .model{transform:translateY(-16px) rotateY(19deg) rotateX(-10deg)}.tile:hover,.btn:hover:not(:disabled){transform:translateY(-3px)}}
+.artifact .cover{inset:0;border:2px solid #cb9b5f;box-shadow:inset 0 0 0 5px var(--side),inset 0 0 0 6px #eabe72,inset -10px -14px 25px #0005;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:4px;background:linear-gradient(135deg,#fffbce26,transparent 42%,#0804113d),var(--cover);overflow:hidden}
+.cover:after{content:"";position:absolute;inset:-25%;background:linear-gradient(110deg,transparent 40%,#fffcd747,transparent 60%);transform:translateX(-100%)}
+.artifact[aria-pressed=true] .cover:after{animation:gleam 3.8s ease-in-out infinite}
+@keyframes gleam{40%,100%{transform:translateX(100%)}}
+.sigil{width:52%;display:block;line-height:0;color:#ffda87;filter:drop-shadow(0 2px 0 #462a1b)}
+.sigil svg{width:100%}
+.artifact.complete .sigil{color:#aaffdb}
+.cover b{font:700 1.1rem var(--font-display);color:#ffdf9b}
+.topside{bottom:100%;height:var(--depth);left:0;right:0;transform-origin:bottom;transform:rotateX(90deg);background:repeating-linear-gradient(#fce5b0 0 2px,#cba479 3px);border:2px solid var(--side)}
+.rightside,.leftside{top:0;bottom:0;width:var(--depth);background:repeating-linear-gradient(90deg,#f8dfaa 0 2px,#b6905a 3px);left:100%;transform-origin:left;transform:rotateY(90deg);border:2px solid var(--side)}
+.leftside{left:auto;right:100%;transform-origin:right;transform:rotateY(-90deg);background:linear-gradient(var(--side) 13%,#fed583 14% 16%,var(--side) 17% 83%,#fed583 84% 86%,var(--side) 87%)}
+.gallery-1 .cover{border-radius:9px 4px 4px 9px;border-left:7px solid var(--side)}
+.gallery-2 .model{width:86%;aspect-ratio:1.07;--depth:62px;transform:rotateX(-22deg) rotateY(var(--tilt))}
+.gallery-2 .cover,.gallery-3 .cover,.gallery-2 .topside,.gallery-2 .rightside,.gallery-2 .leftside{background:repeating-linear-gradient(3deg,#4f210f22 0 3px,#e0a25114 4px 6px),linear-gradient(120deg,#b67b41,#48271c);border-color:#efbd73}
+.gallery-2 .cover{box-shadow:inset 0 0 0 6px #58311a,inset 0 0 0 9px #cd914b;justify-content:space-evenly;gap:0;padding:8px}
+.gallery-2 .sigil{width:37%}
+.gallery-2 .cover b{display:none}
+.gallery-2 .handle{width:45%;height:14%;background:linear-gradient(#ffe8a5,#87511a);border-radius:6px;box-shadow:0 5px 0 #39210b,0 9px 6px #0d0a0a88}
+.gallery-3 .model{width:72%;aspect-ratio:1;--depth:48px;transform:rotateX(-18deg) rotateY(var(--tilt))}
+.gallery-3 .cover{border-radius:7px;background:linear-gradient(120deg,#ffe5aa,#cb8840);box-shadow:inset 0 0 0 5px #eed398,inset 0 0 0 9px var(--cover)}
+.gallery-3 .sigil{color:var(--side);filter:none;width:65%}
+.gallery-3 .cover b{display:none}
+.gallery-3 .topside{background:#f4cb80;border-color:#d4994a}
+.gallery-3 .leftside,.gallery-3 .rightside{background:#996331;border-color:#d5994e}
+.labelplate{position:relative;color:#fff4d4;display:grid;place-items:center;border:1px solid #b7915b;background:#160f0bde;min-width:85%;font-weight:700;font-size:.91rem;line-height:1.24;padding:7px;border-radius:6px}
+.artifact[aria-pressed=true] .labelplate{background:#ffdd93;color:#281400;box-shadow:0 2px 0 #70400e}
+.gemline{display:flex;gap:7px}
+.gemline i{display:block;width:9px;height:9px;transform:rotate(45deg);border:1px solid #fbd792;background:#190e0a}
+.gemline i.on{background:#8dffdd;border-color:white;box-shadow:0 0 8px #42fae8}
+.shelf-label h3{font-family:var(--font-display);color:var(--gold-2);margin:6px 0}
+.gallery .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gallery .tile{background:linear-gradient(#243c59,#13213e);border:1px solid #52627d;box-shadow:0 4px #0a1124;transition:transform .22s;animation:slideOpen .32s var(--wait) backwards}
+.gallery .tile.next{border-color:#ffd774;box-shadow:0 4px #996324,inset 0 0 18px #ffcf5321}
+.gallery .tile.done{background:linear-gradient(#235148,#112c31);border-color:#4cbb9a}
+@keyframes slideOpen{from{opacity:0;transform:translateY(-10px) rotateX(18deg)}}
+.quest-track{margin-left:auto;display:flex;align-items:center;gap:9px}
+.quest-track b{color:#ffe2a1;margin-right:6px;font-size:.88rem}
+.quest-track span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #af9564;border-radius:50%;font-size:.84rem;background:#101934}
+.quest-track .here{background:#ffda88;color:#38220d;outline:2px solid #ebc881;outline-offset:2px;font-weight:bold}
+.quest-track .passed{background:#17624f;color:#fff}
+.feedback.ok,.clear-card .glow{position:relative}
+.gold-dust{position:absolute;top:25%;right:12%;pointer-events:none;z-index:1}
+.gold-dust i{position:absolute;color:#ffb41e;text-shadow:0 0 5px #ffcb61;animation:burst .88s ease-out both}
+@keyframes burst{from{transform:scale(.5)}to{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(95deg);opacity:0}}
+.dial-num.roll{animation:turn .24s ease-out}
+@keyframes turn{from{transform:perspective(240px) rotateX(65deg)}}
+.act-body button{transition:transform .18s,box-shadow .18s}
+.act-body button[aria-pressed=true]{box-shadow:0 3px 0 #8fa9d5;transform:translateY(-2px)}
+@media(min-width:1000px){.start{background:linear-gradient(90deg,transparent,#0c1630)}.start-bg{background:linear-gradient(90deg,transparent 45%,#071020e6 69%,#081125 95%),linear-gradient(0deg,#05081570,transparent 18%,transparent 59%,#05091cdb),var(--start-image) center left / auto 100% no-repeat}}
+@media(max-width:1000px){
+  .tour{grid-template-columns:1fr}.itinerary{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+  .route.lit{transform:none}.count{display:none}.start-bg{background-position:center}
+  .gallery .tiles{grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}
+}
+@media(max-width:780px){
+  .start{display:flex;flex-direction:column;justify-content:flex-start;gap:18px;padding:22px 14px 30px}
+  .start-top{align-self:center;margin:0}.start h1{font-size:2.15rem}
+  .start-bg{background:linear-gradient(#060c20e0,transparent 25%,#081125f5 62%),var(--start-image) center top / 100% auto no-repeat}
+  .start-bottom{margin-top:clamp(35px,14vw,118px);max-width:520px}.start .story{font-size:.86rem}
+  .login-box{padding:18px 20px}.login-box h2{font-size:1.32rem}
+  .board-head p{font-size:.88rem}.board-head .btn{font-size:.86rem;padding:9px 12px;min-height:44px}
+  .hall-title p{font-size:.85rem}.route{padding:9px;gap:7px}.emblem{width:30px;height:30px;font-size:.85rem}.emblem svg{width:24px}
+  .route-content b{font-size:.9rem}.route small{font-size:.72rem}
+  .collection{gap:10px;align-items:flex-start;padding:12px 0}.collection .keysvg{width:22%;margin-top:10px}
+  .collection p{font-size:.82rem}.collection h3{font-size:1rem}
+  .showcase{gap:2%;padding:34px 2% 16px}.artifact .model{--depth:13px;width:82%}.gallery-2 .model,.gallery-3 .model{--depth:22px}
+  .labelplate{padding:4px 2px;font-size:.78rem;min-height:48px;width:100%}.gemline{gap:4px}.gemline i{width:6px;height:6px}
+  .artifact .cover{box-shadow:inset 0 0 0 2px var(--side),inset 0 0 0 3px #fdd597;border-left-width:2px}
+  .artifact .cover b{font-size:.78rem}.artifact .cover{gap:0}.gallery-2 .cover{padding:3px}
+  .artifact:before{bottom:73px}.quest-track{margin-left:0;gap:7px}.quest-track span{width:28px;height:28px}
+  .itinerary{gap:7px}.pin span{width:32px;height:32px;font-size:16px}.pin b{font-size:12px;padding:1px 4px}
+  .pin[data-stop="4"]{top:22%}.pin[data-stop="2"]{top:70%}.shelf-label h3{font-size:1rem}
+}
+@media(max-width:500px){
+  .gallery .tiles{grid-template-columns:1fr 1fr;gap:10px}.gallery .tile{min-height:106px;padding:8px 10px}
+  .shelf-label .btn{font-size:.75rem;padding:6px 8px}.route .emblem{display:none}.route-content{font-size:.85rem}
+  .act-paper{padding:18px 14px}.hud .hud-left{flex-direction:row;justify-content:space-between;flex-wrap:wrap}.hud .hud-actions{gap:6px}
+  .showcase{margin-top:14px}.gemline{gap:3px}.hud .save-state{font-size:.72rem}
+}
+@media(prefers-reduced-motion:reduce){.fireflies,.gold-dust{display:none}.pin.available span:before{display:none}}
+@media print{#app:before{display:none}}
+/* 표지를 열고, 서랍을 꺼내고, 블록을 돌린다. */
+.artifact{--tilt:23deg}
+.artifact:nth-child(2){--tilt:19deg}.artifact:nth-child(3){--tilt:15deg}.artifact:nth-child(4){--tilt:18deg}.artifact:nth-child(5){--tilt:22deg}
+.gallery-1 .model{--depth:30px}
+.gallery-1 .leaves{inset:0;background:repeating-linear-gradient(0deg,#f6e8c2 0 4px,#fff8db 5px 7px);border:4px solid var(--side);border-radius:4px;box-shadow:inset 0 0 0 3px #d8af61,inset 9px 0 12px #57371650;display:grid;place-items:center;color:#6d471d}
+.gallery-1 .leaves svg{width:60%;transform:rotate(-35deg);filter:drop-shadow(0 2px 0 #805122)}
+.gallery-1 .cover{transform-origin:0% 50%;transition:transform .65s cubic-bezier(.25,.7,.26,1);transform:translateZ(1px)}
+.gallery-1 .cover:before{content:"✧";font-size:1rem;color:#ffcb65;line-height:1}
+.gallery-1 .artifact[aria-pressed=true] .model{transform:translateY(-10px) translateZ(22px) rotateY(-21deg) rotateX(-8deg)}
+.gallery-1 .artifact[aria-pressed=true] .cover{transform:rotateY(-60deg)}
+.gallery-2 .artifact .model{transform:rotateX(-18deg) rotateY(14deg);--depth:70px}
+.gallery-2 .artifact[aria-pressed=true] .model{transform:translateY(-5px) translateZ(78px) rotateX(-32deg) rotateY(17deg)}
+.gallery-2 .topside{background:linear-gradient(177deg,#180d09,#513526 80%);box-shadow:inset 0 0 0 5px #794829;overflow:hidden;display:grid;place-items:center}
+.gallery-2 .topside:before{content:"";position:absolute;width:70%;height:82%;background:repeating-linear-gradient(#fef0c4 0 6px,#b39c72 7px 8px);border:2px solid #f0c975;box-shadow:0 5px 5px #0007;transform:rotate(-9deg) translateY(8px)}
+.gallery-2 .topside svg{width:50%;z-index:1;transform:rotate(10deg);filter:drop-shadow(1px 3px 0 #8c5219)}
+.gallery-2 .cover{border-radius:5px}
+.gallery-2 .artifact:after{content:"";position:absolute;z-index:-1;top:-12px;bottom:74px;left:-3%;right:-3%;background:linear-gradient(115deg,#180e0c,#472715);border:6px ridge #9b6535;box-shadow:inset 0 10px 18px 8px #0b0605,0 5px 2px #1e0e0a}
+.gallery-3 .artifact{container-type:inline-size}
+.gallery-3 .artifact .model{--depth:72cqw;max-width:none;transform:rotateX(-20deg) rotateY(26deg)}
+.gallery-3 .rightside,.gallery-3 .leftside{border:3px solid #c88538;display:grid;place-items:center;background:linear-gradient(120deg,#f9ce7c,#b07636);box-shadow:inset 0 0 0 5px var(--cover);font:900 clamp(14px,30cqw,64px) var(--font-display);color:var(--side);overflow:hidden}
+.gallery-3 .artifact[aria-pressed=true] .model{transform:translate3d(22%,-12px,24px) rotateX(-14deg) rotateY(-65deg)}
+.gallery-3 .artifact .topside{box-shadow:inset 0 0 0 5px #ffdc99,inset 0 0 0 8px var(--cover)}
+.gallery-3 .artifact .topside:before{content:"✧";display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(20px,40cqw,74px);color:var(--side)}
+.gallery-3 .artifact:not([aria-pressed=true]) .model{transform:translateX(-10%) rotateX(-19deg) rotateY(25deg)}
+@media(hover:hover){
+  .gallery-1 .artifact[aria-pressed=false]:hover .cover{transform:rotateY(-29deg)}
+  .gallery-2 .artifact[aria-pressed=false]:hover .model{transform:translateZ(32px) rotateX(-24deg) rotateY(12deg)}
+  .gallery-3 .artifact[aria-pressed=false]:hover .model{transform:translateX(-11%) translateY(-9px) rotateX(-13deg) rotateY(36deg)}
+}
+@media(max-width:780px){
+  .gallery-1 .model{--depth:15px;width:76%}
+  .gallery-1 .cover:before{display:none}
+  .gallery-1 .artifact[aria-pressed=true] .cover{transform:rotateY(-52deg)}
+  .gallery-2 .artifact .model{--depth:28px;width:76%}
+  .gallery-2 .artifact:after{top:-14px;bottom:73px;border-width:3px}
+  .gallery-2 .artifact[aria-pressed=true] .model{transform:translateY(-5px) translateZ(27px) rotateX(-32deg) rotateY(14deg)}
+  .gallery-3 .artifact .model{width:67%;--depth:67cqw}
+  .gallery-3 .artifact[aria-pressed=true] .model{transform:translate3d(23%,-5px,12px) rotateX(-15deg) rotateY(-66deg)}
+  .gallery-3 .rightside,.gallery-3 .leftside{box-shadow:inset 0 0 0 2px var(--cover)}
+  .showcase.gallery-3{padding-top:40px}
+  .labelplate{font-size:clamp(12px,3.3vw,15px);word-break:normal;line-height:1.25}
+}
+@media(max-width:380px){.labelplate{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.start-bg:after,.museum-map:after{display:none}}
+
+.gallery-3 .artifact .model{transform-origin:50% 50% calc(var(--depth) / -2)}
+.gallery-3 .artifact[aria-pressed=true] .model{transform:translateY(-12px) translateZ(26px) rotateX(-14deg) rotateY(-65deg)}
+.gallery-3 .artifact:not([aria-pressed=true]) .model{transform:rotateX(-18deg) rotateY(25deg)}
+.gallery-1 .artifact[aria-pressed=true] .cover{transform:rotateY(-47deg)}
+@media(hover:hover){.gallery-3 .artifact[aria-pressed=false]:hover .model{transform:translateY(-9px) rotateX(-13deg) rotateY(31deg)}}
+@media(max-width:780px){
+ .gallery-3 .artifact[aria-pressed=true] .model{transform:translateY(-5px) translateZ(12px) rotateX(-14deg) rotateY(-68deg)}
+ .gallery-3 .artifact .model{width:64%;--depth:64cqw}
+ .gallery-3 .artifact .labelplate{word-break:keep-all}
+ .gallery-1 .artifact[aria-pressed=true] .cover{transform:rotateY(-48deg)}
+}
+@media(min-width:781px){
+ .showcase.gallery-2{padding-top:68px}
+ .gallery-2 .artifact[aria-pressed=true] .model{transform:translateY(-3px) translateZ(58px) rotateX(-29deg) rotateY(15deg)}
+}
+</style>
 <script id="game-engine">
 'use strict';
 /* =====================================================================
@@ -1533,7 +1771,10 @@ function mount(...nodes){
   const app = document.getElementById('app');
   app.innerHTML = '';
   nodes.forEach(n => { if (n) app.appendChild(n); });
+  const backdrop=app.querySelector('.start-bg');
+  if(backdrop){backdrop.append(lanterns());spotLight(backdrop.parentElement);}
   window.scrollTo(0, 0);
+  const prize=app.querySelector('.clear-card .glow'); if(prize) glint(prize);
   const h = app.querySelector('[data-focus]') || app.querySelector('h1, h2');
   if (h){ h.setAttribute('tabindex', '-1'); h.focus({preventScroll:true}); }
 }
@@ -1609,7 +1850,7 @@ function openHowTo(){
   openModal('게임 방법', el('div', {html:
     '<ol class="howto">' +
     '<li><b>중앙 홀</b>에서 열려 있는 방에 들어가요. 방은 <b>1번 → 2번 → 3번</b> 순서로 열려요.</li>' +
-    '<li>방마다 <b>25개의 미니게임</b>이 있어요. 지시문을 읽고 고르거나, 나누거나, 짝지은 뒤 <b>[정답 확인]</b>을 눌러요.</li>' +
+    '<li>책과 서랍, 나무 블록을 누르면 각각 활동 5개가 나와요. 방마다 <b>25개의 미니게임</b>이 있어요. 지시문을 읽고 고르거나, 나누거나, 짝지은 뒤 <b>[정답 확인]</b>을 눌러요.</li>' +
     '<li>틀려도 괜찮아요! 몇 번이든 다시 도전할 수 있고, <b>[힌트 보기]</b>로 도움을 받을 수 있어요.</li>' +
     '<li>한 방의 25개를 모두 해결하면 <b>열쇠 조각</b>과 <b>암호 숫자</b>를 얻어요. 획득한 암호는 화면 위쪽에 계속 보여요.</li>' +
     '<li>세 방의 암호를 <b>방 순서대로</b> 마지막 문의 자물쇠에 맞추면 박물관을 탈출해요!</li>' +
@@ -1711,41 +1952,145 @@ function renderStory(){
 }
 
 /* ---------- 5-3. 중앙 홀 (방 선택) ---------- */
-function renderHall(){
-  const doors = ROOMS.map(rm => {
-    const n = doneCount(rm.no), max = roomActs(rm.no).length;
-    const unlocked = roomUnlocked(rm.no), cleared = roomComplete(rm.no);
-    const status = cleared ? `✓ 해결 완료 · 암호 ${rm.code}` : (unlocked ? (n ? '탐험 중' : '열림') : '🔒 잠김');
-    return el('article', {class:`door ${cleared ? 'cleared' : ''} ${unlocked ? '' : 'locked'}`},
-      el('div', {class:`sym ${rm.cls}`, 'aria-hidden':'true'}, rm.symbol),
-      el('h3', {}, `${rm.no}번 방 · ${rm.name}`),
-      el('p', {class:'topic'}, rm.topic),
-      el('div', {class:'bar', 'aria-hidden':'true'}, el('span', {style:{width: Math.round(n / max * 100) + '%'}})),
-      el('div', {class:'small'}, `${n} / ${max}개 해결`),
-      el('span', {class:'status' + (cleared ? ' ok' : '')}, status),
-      el('div', {},
-        unlocked
-          ? el('button', {class:'btn ' + (cleared ? 'secondary' : 'primary'), type:'button', onclick: () => enterRoom(rm.no)}, cleared ? '다시 둘러보기' : (n ? '이어서 탐험하기' : '방에 들어가기'))
-          : el('p', {class:'small', style:{margin:0}}, `${rm.no - 1}번 방을 해결하면 열려요.`)));
-  });
-  const got = ROOMS.map(rm => roomComplete(rm.no));
-  const finalReady = allComplete();
-  const finalBlock = el('section', {class:'panel final-block'},
-    keyPicture(got),
-    el('div', {},
-      el('h3', {style:{margin:0, color:'var(--gold-2)', fontFamily:'var(--font-display)'}}, '🚪 마지막 문'),
-      el('p', {class:'how-code'}, '각 방의 미니게임 25개를 모두 해결하면 그 방의 열쇠 조각과 암호 숫자를 얻어요. 세 암호를 1번 → 2번 → 3번 방 순서대로 자물쇠에 맞추면 문이 열려요.'),
-      el('p', {class:'how-code'}, '모은 열쇠 조각: ', el('b', {}, `${got.filter(Boolean).length} / 3`))),
-    S.escaped
-      ? el('button', {class:'btn primary', type:'button', onclick: renderEscape}, '탈출 기록 보기')
-      : el('button', {class:'btn ' + (finalReady ? 'primary' : 'secondary'), type:'button', disabled: !finalReady, onclick: renderFinal}, finalReady ? '마지막 문으로 →' : '🔒 아직 잠겨 있어요'));
-  mount(hud(null, '중앙 홀'), el('main', {class:'wrap'},
-    el('h2', {class:'screen-title'}, '중앙 홀'),
-    el('p', {class:'lead'}, '방은 1번부터 차례대로 열려요. 열려 있는 방에 들어가 전시품 퍼즐을 풀어 보세요.'),
-    el('div', {class:'doors'}, doors),
-    finalBlock,
-    el('p', {class:'note session-tip'}, '💡 수업이 끝나면 위쪽의 [저장하고 나가기]를 누르세요. 다음 시간에 같은 기기·같은 브라우저에서 [이어서 하기]를 누르면 이어서 할 수 있어요.')));
+/* 박물관의 조명과 전시물. 장식은 키보드와 포인터 입력을 받지 않는다. */
+const lowMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function lanterns() {
+  const layer=el('div',{class:'fireflies','aria-hidden':'true'});
+  for(let i=0;i<24;i++){
+    const dot=el('i',{style:{left:((i*47)%99)+'%',top:((i*23)%95)+'%',animationDelay:-(i%11)+'s',animationDuration:(6+i%7)+'s'}});
+    layer.append(dot);
+  }
+  return layer;
 }
+function spotLight(surface){
+  surface.addEventListener('pointermove',e=>{
+    if(lowMotion.matches||e.pointerType!=='mouse') return;
+    const box=surface.getBoundingClientRect();
+    surface.style.setProperty('--spot-x',(e.clientX-box.left)+'px');
+    surface.style.setProperty('--spot-y',(e.clientY-box.top)+'px');
+  });
+}
+function glint(node){
+  if(lowMotion.matches) return;
+  const star=el('span',{class:'gold-dust','aria-hidden':'true'});
+  for(let i=0;i<14;i++){
+    const a=i*2.4, d=35+i*5;
+    const piece=el('i',{},i%3?'✦':'◆');
+    piece.style.setProperty('--dx',Math.cos(a)*d+'px');
+    piece.style.setProperty('--dy',Math.sin(a)*d-35+'px');
+    star.append(piece);
+  }
+  node.append(star);
+  setTimeout(()=>star.remove(),940);
+}
+function renderHall(){
+  const ready=allComplete();
+  const enter=(r)=>r===4 ? (S.escaped ? renderEscape() : renderFinal()) : enterRoom(r);
+  const map=el('div',{class:'museum-map',role:'group','aria-label':'박물관 안내도'},lanterns());
+  spotLight(map);
+  const menu=el('div',{class:'itinerary'});
+  const opened=[];
+  const places=[...ROOMS,{no:4,name:'마지막 문',symbol:'✧'}];
+  function highlight(n){
+    map.dataset.lit=String(n);
+    for(const box of [map,menu]) box.querySelectorAll('[data-stop]').forEach(x=>x.classList.toggle('lit',x.dataset.stop===String(n)));
+  }
+  function visit(n){
+    if(!opened[n]){
+      highlight(n);
+      toast(n===4?'세 방의 암호를 모두 모으면 열려요.':(n-1)+'번 방의 활동 25개를 마치면 열려요.');
+      return;
+    }
+    if(map.classList.contains('departing')) return;
+    if(lowMotion.matches) return enter(n);
+    highlight(n);
+    map.classList.add('departing');
+    setTimeout(()=>{if(map.isConnected&&!document.querySelector('.modal-back')) enter(n);else map.classList.remove('departing')},400);
+  }
+  for(const rm of places){
+    const n=rm.no, end=n===4;
+    const open=opened[n]=end?ready:roomUnlocked(n);
+    const finished=end?S.escaped:roomComplete(n);
+    const progress=end?ROOMS.filter(x=>roomComplete(x.no)).length:doneCount(n);
+    const max=end?3:roomActs(n).length;
+    const state=finished?(end?'탈출 기록 보기':'암호 '+rm.code+' · 복습'):open?(end?'암호 맞추기':progress?'이어서 탐험':'입장하기'):(end?'열쇠 조각 '+progress+'/3':(n-1)+'번 방 해결 후 열림');
+    const attrs={type:'button','data-stop':n,onclick:()=>visit(n),onpointerenter:()=>highlight(n),onfocus:()=>highlight(n)};
+    const icon=finished?'✓':end?'✧':String(n);
+    const label=(end?'':n+'번 방 · ')+rm.name+' · '+state;
+    map.append(el('button',{...attrs,class:'pin '+(open?'available':'sealed'),'aria-label':label},
+      el('span',{},icon),el('b',{},rm.name)));
+    menu.append(el('button',{...attrs,class:'route '+(open?'available':'sealed'),'aria-label':label},
+      el('span',{class:'emblem'},end?keyIcon():rm.symbol),
+      el('span',{class:'route-content'},el('b',{},(end?'':n+'. ')+rm.name),
+        el('small',{},state,open?'  →':''),
+        el('span',{class:'rail'},el('i',{style:{width:100*progress/max+'%'}}))),
+      el('span',{class:'count'},progress+'/'+max)));
+  }
+  highlight(currentRoom()||4);
+  mount(hud(null,'중앙 홀'),el('main',{class:'wrap grand'},
+    el('div',{class:'hall-title'},el('h2',{class:'screen-title'},'중앙 홀'),
+      el('p',{},'그림 속 번호를 눌러 전시실로 들어가세요.')),
+    el('div',{class:'tour'},map,menu),
+    el('section',{class:'collection'},keyPicture(ROOMS.map(x=>roomComplete(x.no))),
+      el('div',{},el('h3',{},'문법 열쇠 조각  ·  '+ROOMS.filter(x=>roomComplete(x.no)).length+' / 3'),
+        el('p',{},'한 방에서 25개를 해결하면 조각과 암호를 얻어요. 세 방의 암호를 순서대로 맞추면 마지막 문이 열려요.')))));
+}
+
+/* 5개씩 묶은 전시. 원래의 활동 번호와 저장 키를 그대로 사용한다. */
+const exhibits=[
+ ['분류의 기준','체언과 용언','품사 구별','수식어와 조사','아홉 품사'],
+ ['단어의 갈래','숨은 단서','분류의 근거','합성과 파생','단어 감정'],
+ ['형태소','접두사','단어 설계','접사 활용','짜임 분석']
+];
+const objects=['책','서랍','나무 블록'];
+const motifs=[
+ '<circle cx="32" cy="32" r="24"/><path d="M32 4l6 22 22 6-22 6-6 22-6-22-22-6 22-6zM32 4v56M4 32h56"/>',
+ '<path d="M32 51Q23 44 7 46V14Q21 11 32 19Q43 11 57 14V46Q41 44 32 51V19M13 22l12 3m-12 5 12 3m14-8 12-3m-12 11 12-3"/>',
+ '<circle cx="26" cy="26" r="18"/><circle cx="26" cy="26" r="13"/><path d="M38 39l5 5m1-3 14 14-4 4-14-14zM18 26l8-8"/>',
+ '<path d="M11 56L45 12M16 48Q11 29 29 18L54 7 51 25 39 29 48 30Q40 44 16 48M25 37L24 26M33 27l9-2"/>',
+ '<path d="M12 13h40m-40 38h40M16 13q0 15 16 19-16 4-16 19m32 0q0-15-16-19 16-4 16-19M20 22h24M21 47l11-8 11 8z"/>'
+];
+function exhibitShelf(r,tiles,first){
+  const list=roomActs(r), labels=exhibits[r-1];
+  const rack=el('div',{class:'showcase gallery-'+r,role:'group','aria-label':'활동 묶음 선택'});
+  const title=el('h3',{'aria-live':'polite'});
+  const toggle=el('button',{class:'btn small secondary',type:'button'});
+  const panel=el('div',{class:'tiles'});
+  const region=el('section',{class:'gallery'},rack,el('div',{class:'shelf-label'},title,toggle),panel);
+  let active=first;
+  function choose(i){
+    if(i>=0) active=i;
+    rack.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+    toggle.textContent=i<0?'전시별로 보기':'전체 25개 보기';
+    toggle.onclick=()=>choose(i<0?active:-1);
+    title.textContent=i<0?'전체 활동':labels[i]+'  ·  '+(5*i+1)+'–'+(5*i+5)+'번';
+    panel.replaceChildren(...(i<0?tiles:tiles.slice(i*5,i*5+5)));
+    panel.classList.toggle('full',i<0);
+    panel.querySelectorAll('.tile').forEach((t,j)=>t.style.setProperty('--wait',Math.min(j,4)*46+'ms'));
+  }
+  for(let i=0;i<5;i++){
+    const n=list.slice(i*5,i*5+5).filter(a=>S.done[a.id]).length;
+    const svg='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+motifs[i]+'</svg>';
+    const box=el('button',{type:'button',class:'artifact'+(n===5?' complete':''),onclick:()=>choose(i),
+      'aria-label':(i+1)+'번 '+objects[r-1]+' · '+labels[i]+' · '+n+'개 해결'},
+      el('span',{class:'model','aria-hidden':'true'},
+        el('i',{class:'topside'},r===2?keyIcon():null),
+        el('i',{class:'leftside'},r===3?['말','풋','겁','덜','실'][i]:null),
+        el('i',{class:'rightside'},r===3?['말','풋','겁','질','실'][i]:null),
+        r===1?el('span',{class:'leaves'},keyIcon()):null,
+        el('span',{class:'cover'},el('span',{class:'sigil',html:svg}),el('b',{},['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][i]),el('i',{class:'handle'}))),
+      el('span',{class:'labelplate'},labels[i]),el('span',{class:'gemline','aria-hidden':'true'},Array.from({length:5},(_,j)=>el('i',{class:S.done[list[i*5+j].id]?'on':''}))));
+    rack.append(box);
+  }
+  choose(first);
+  return region;
+}
+function progressStrip(r,idx){
+  const start=idx-idx%5;
+  return el('div',{class:'quest-track'},el('b',{},exhibits[r-1][Math.floor(idx/5)]),
+    roomActs(r).slice(start,start+5).map((a,i)=>el('span',{class:(S.done[a.id]?'passed ':'')+(i===idx%5?'here':''),'aria-label':(start+i+1)+'번 '+(S.done[a.id]?'완료':i===idx%5?'현재 활동':'미완료')},S.done[a.id]?'✓':start+i+1)));
+}
+
 function enterRoom(r){
   if (!roomUnlocked(r)) return;
   if (!S.introSeen[r]) renderRoomIntro(r); else renderBoard(r);
@@ -1788,7 +2133,7 @@ function renderRoomIntro(r){
 }
 
 /* ---------- 5-5. 전시실: 활동 25개 목록 ---------- */
-function renderBoard(r){
+function renderBoard(r, group){
   const rm = ROOMS[r - 1];
   const list = roomActs(r);
   const next = list.find(a => !S.done[a.id]);
@@ -1807,13 +2152,13 @@ function renderBoard(r){
     el('div', {class:'board-head'},
       el('div', {},
         el('h2', {class:'screen-title', style:{margin:0}}, `${rm.symbol} ${r}번 방 · ${rm.name}`),
-        el('p', {style:{margin:0}}, cleared ? `모두 해결했어요! 암호는 ${rm.code}. 활동을 눌러 다시 풀어 볼 수 있어요(기록은 바뀌지 않아요).` : '전시품을 눌러 미니게임을 풀어요. 번호 순서대로 풀면 더 쉬워요.')),
+        el('p', {style:{margin:0}}, cleared ? `모두 해결했어요! 암호는 ${rm.code}. 활동을 눌러 다시 풀어 볼 수 있어요(기록은 바뀌지 않아요).` : objects[r-1]+' 하나에 활동이 5개씩 있어요. 아래에서 시작할 활동을 고르세요.')),
       el('div', {class:'btn-row'},
         el('button', {class:'btn secondary', type:'button', onclick: renderHall}, '← 중앙 홀'),
         cleared
           ? (S.codeSeen[r] ? null : el('button', {class:'btn primary', type:'button', onclick: () => renderRoomClear(r)}, '암호 받기 →'))
           : el('button', {class:'btn primary', type:'button', onclick: () => renderActivity(next.id)}, `다음 활동 시작 (${list.indexOf(next) + 1}번) →`))),
-    el('div', {class:'tiles'}, tiles)));
+    exhibitShelf(r,tiles,group ?? (next?Math.floor(list.indexOf(next)/5):0))));
 }
 
 /* ---------- 5-6. 미니게임 화면 (모든 유형 공통 틀) ---------- */
@@ -1823,7 +2168,7 @@ function renderActivity(id, opts){
   const r = act.room, rm = ROOMS[r - 1];
   const list = roomActs(r), idx = list.indexOf(act);
   const replay = !!S.done[id] || !!opts.review;                 // 이미 해결한 활동은 복습 모드
-  const back = opts.back || (() => renderBoard(r));
+  const back = opts.back || (() => renderBoard(r,Math.floor(idx/5)));
   const info = TYPE_INFO[act.type];
   let attempts = 0, solved = false;
 
@@ -1867,6 +2212,9 @@ function renderActivity(id, opts){
     const title = helped ? '정답을 확인했어요' : ('✔ ' + pick(PRAISE) + (attempts === 1 ? ' 한 번에 해결했어요!' : ''));
     showFb('ok', title, `<b>해설</b> ${rich(act.explain)}` +
       (helped && !replay ? '<p class="small">이 활동은 탈출한 뒤 ‘다시 살펴볼 활동’에서 한 번 더 볼 수 있어요.</p>' : ''));
+    const track=document.querySelector('.quest-track');
+    if(track) track.replaceWith(progressStrip(r,idx));
+    if(!helped) glint(fb);
     nextRow.innerHTML = '';
     let nextBtn;
     if (replay) {
@@ -1881,7 +2229,8 @@ function renderActivity(id, opts){
     }
     nextRow.appendChild(nextBtn);
     nextRow.hidden = false;
-    nextBtn.focus();
+    nextBtn.focus({preventScroll:true});
+    (fb.getBoundingClientRect().height+nextRow.offsetHeight>innerHeight*.68?fb:nextRow).scrollIntoView({block:'nearest'});
   }
 
   let hudNode = hud(r);
@@ -1899,7 +2248,7 @@ function renderActivity(id, opts){
     nextRow);
   mount(hudNode, el('main', {class:'wrap'},
     el('nav', {class:'crumbs', 'aria-label':'이동'},
-      el('button', {class:'btn small secondary', type:'button', onclick: back}, opts.review ? '← 돌아가기' : `← ${r}번 방 목록`)),
+      el('button', {class:'btn small secondary', type:'button', onclick: back}, opts.review ? '← 돌아가기' : `← ${r}번 방 목록`), progressStrip(r,idx)),
     paper));
   keyHandler = e => { if (!solved && ctl.key && ctl.key(e)) e.preventDefault(); };
 }
@@ -1937,7 +2286,7 @@ function renderFinal(){
   const msg = el('p', {class:'lead', role:'status', 'aria-live':'polite', style:{minHeight:'1.6em', textAlign:'center'}});
   const dials = ROOMS.map((rm, i) => {
     const num = el('div', {class:'dial-num', role:'spinbutton', tabindex:'0', 'aria-label':`${rm.no}번 방 암호 숫자`, 'aria-valuemin':'0', 'aria-valuemax':'9', 'aria-valuenow':'0'}, '0');
-    const set = v => { vals[i] = (v + 10) % 10; num.textContent = String(vals[i]); num.setAttribute('aria-valuenow', String(vals[i])); };
+    const set = v => { vals[i] = (v + 10) % 10; num.textContent = String(vals[i]); num.setAttribute('aria-valuenow', String(vals[i])); num.classList.remove('roll'); void num.offsetWidth; num.classList.add('roll'); };
     num.addEventListener('keydown', e => {
       if (e.key === 'ArrowUp') { set(vals[i] + 1); e.preventDefault(); }
       else if (e.key === 'ArrowDown') { set(vals[i] - 1); e.preventDefault(); }
