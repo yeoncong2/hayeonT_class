@@ -166,3 +166,18 @@ dialog.roomy{max-width:min(94%,820px);background:linear-gradient(#e7f7f1,#fffef9
  #pane .row button{min-width:70px}
 }
 
+
+/* 문장 미션 */
+#task h3{font-size:1.16rem;line-height:1.52;letter-spacing:-.025em}
+#pane #instruction{color:#17684f;font-weight:700;font-size:.94rem;margin:5px 0}
+.pairSteps{display:flex;align-items:center;gap:9px;margin:14px 0 4px;color:var(--muted);font-size:.88rem}
+.pairSteps b{padding:5px 12px;background:#eef1e9;border-radius:20px}
+.pairSteps b[aria-current]{background:#186c56;color:white}
+.pairSteps b:last-child[aria-current]{background:#4e56a3}
+.sentence mark{background:#d5f5e6;color:#145540;box-shadow:inset 0 -2px #43a47d;border-radius:4px}
+.pieces{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.pieces .chip{margin:0;position:relative;align-items:center;min-height:52px;line-height:1.4}
+.chip small{font-size:.73rem;line-height:1.18;color:inherit}
+#check:disabled{background:#e6ede6;color:#466258;box-shadow:none}
+#feedback .solution{font-weight:800;border-bottom:1px solid #bddcce;padding-bottom:7px}
+@media(max-width:420px){#task h3{font-size:1.05rem}.pieces{padding:10px 6px;gap:6px}.pieces .chip{padding:7px}}

@@ -168,24 +168,54 @@ function mission(){
 function quiz(ids,daily=false){
  if(!ids.length)return review();
  const q=sets[ids[0]],pos=state.day.solved.length;
- const picked=[],pair=q.kind==='pair';
+ const pair=q.kind==='pair',span=q.kind==='span',picked=[];
  const choices=q.choices?shuffle(q.choices):null;
- const words=q.line.split(' ');
+ const words=q.line.split(' '),correct=choices?[]:q.answer.split(' ').map(Number);
+ const word=n=>words[n-1].replace(/[.?!]$/,'');
+ const instruction=pair?'주어에 해당하는 어절 하나를 누르세요.':span?'연속된 어절 '+correct.length+'개를 고르세요.':'보기에서 하나를 고르세요.';
+ const example=escapeHTML(q.line).replace(/\[([^\]]+)\]/g,'<mark>[$1]</mark>');
  let finished=false;
- popup(daily?'오늘의 미션 '+(pos+1)+' / 5':'복습 연습',tag(topics[q.t])+'<h3>'+q.prompt+'</h3>'+
- (choices?'<div class="sentence">'+escapeHTML(q.line)+'</div><div class="choices">'+choices.map((o,i)=>'<button class="pick" data-choice="'+i+'">'+escapeHTML(o)+'</button>').join('')+'</div>':
- '<p class="hint">'+(pair?'주어의 중심 어절을 먼저 누르고 서술어를 눌러요.':'해당하는 어절을 모두 누르세요. 끝에 붙은 조사도 포함해요.')+' 한 번 더 누르면 선택이 풀려요.</p><div class="sentence">'+words.map((w,i)=>'<button class="chip" data-word="'+(i+1)+'" aria-pressed="false">'+w+'<small></small></button>').join('')+'</div><button id="check" class="primary full">정답 확인</button>')+
+ popup(daily?'오늘의 미션 '+(pos+1)+' / 5':'복습 연습',tag(topics[q.t])+
+ '<div id="task" aria-live="polite" aria-atomic="true">'+
+ (pair?'<div class="pairSteps"><b aria-current="step">① 주어</b> → <b>② 서술어</b></div>':'')+
+ '<h3 id="prompt">'+escapeHTML(q.prompt)+'</h3><p id="instruction">'+instruction+'</p></div>'+
+ (choices?'<div class="sentence">'+example+'</div><div class="choices">'+choices.map((o,i)=>'<button class="pick" data-choice="'+i+'">'+escapeHTML(o)+'</button>').join('')+'</div>':
+ '<div class="sentence pieces">'+words.map((w,i)=>'<button class="chip" data-word="'+(i+1)+'" aria-pressed="false">'+escapeHTML(w)+'<small></small></button>').join('')+'</div>')+
+ (span?'<p class="hint">'+(['D4-1','D4-3','D4-10'].includes(q.id)?'마지막 어절은 조사가 붙은 채로 고르세요. ':'')+'다시 누르면 선택이 풀려요.</p><button id="check" class="primary full" disabled></button>':'')+
  '<details id="clue"><summary>개념 힌트</summary><p>'+tips[q.t]+'</p></details><div role="status" id="feedback"></div>'+
  (daily?'':icon('review','← 복습 노트로','soft')));
  const answer=Array.from(pane.querySelectorAll('.pick,.chip'));
  const feedback=$('#feedback');
  function mark(txt){
-   feedback.innerHTML='<div class="explain no">'+txt+'</div>';feedback.scrollIntoView({block:'nearest'});
+   feedback.innerHTML='<div class="explain no">'+escapeHTML(txt)+'</div>';feedback.scrollIntoView({block:'nearest'});
+ }
+ function paint(){
+  answer.forEach((el,j)=>{
+   const rank=picked.indexOf(j+1);
+   el.classList.toggle('chosen',rank>=0);el.classList.toggle('second',pair&&rank===1);
+   el.setAttribute('aria-pressed',String(rank>=0));
+   el.querySelector('small').textContent=rank<0?'':pair?['주어','서술어'][rank]:'✓';
+  });
+  if(span){
+   const remaining=correct.length-picked.length;
+   $('#check').disabled=remaining!==0;
+   $('#check').textContent=remaining?remaining+'개 더 고르세요 · '+picked.length+' / '+correct.length:'정답 확인 · '+picked.length+' / '+correct.length;
+  }
  }
  function check(value){
   if(finished)return;
   if(daily&&state.day.date!==today()){plan();render();return popup('새로운 하루','<p>오늘의 문제가 새로 준비됐어요.</p>'+wide('mission','시작하기'))}
   const d=state.day;
+  if(pair&&value===correct[picked.length]){
+   picked.push(value);paint();
+   if(picked.length===1){
+    answer[value-1].disabled=true;
+    $('#task').innerHTML='<div class="pairSteps"><b>✓ 주어</b> → <b aria-current="step">② 서술어</b></div><h3 id="prompt" tabindex="-1">'+escapeHTML(q.followUp)+'</h3><p id="instruction">서술어에 해당하는 어절 하나를 누르세요.</p>';
+    $('#prompt').focus({preventScroll:true});dlg.scrollTop=0;
+    return;
+   }
+   value=q.answer;
+  }
   if(value!==q.answer){
    if(daily){
     if(!d.tried.includes(q.id))d.tried.push(q.id);
@@ -193,12 +223,13 @@ function quiz(ids,daily=false){
    }
    if(choices){
     const b=answer[choices.indexOf(value)];b.classList.add('wrong');b.disabled=true;
-    mark('다시 생각해 봐요. '+tips[q.t]);
+    mark(retryHint(q,value));
+   }else if(pair){
+    const role=value===correct[1]?'서술어예요. 주어부터 찾아보세요.':wordHints[q.id]?.[value]||'문장에서 이 말이 하는 역할을 다시 살펴보세요.';
+    mark('‘'+word(value)+'’ → '+role+' '+(picked.length?q.followUp:q.prompt));
    }else{
-    const correct=q.answer.split(' ').map(Number);
-    const mismatch=pair?picked[0]!==correct[0]?'주어부터 확인해 봐요. 누가 또는 무엇이 그 행동이나 상태의 주체인가요?':'주어가 맞았어요. 그 주어의 동작이나 상태를 말하는 서술어를 다시 골라요.':
-      picked.some(i=>!correct.includes(i))?'안긴문장 밖의 어절이 섞였어요. 큰 문장의 뼈대를 빼 보세요.':'고른 어절은 맞아요. 절 안에 빠진 어절을 더 찾아보세요.';
-    mark(mismatch);
+    const outside=picked.filter(i=>!correct.includes(i));
+    mark('선택한 어절 중 '+outside.map(n=>'‘'+word(n)+'’').join(', ')+' 부분은 안긴문장 밖에 있어요. 이 부분을 눌러 빼고 다시 골라 보세요.');
    }
    return;
   }
@@ -218,7 +249,8 @@ function quiz(ids,daily=false){
   const evolved=level()>before;
   const last=daily&&d.solved.length===5;
   const label=daily?last?'둥지로 돌아가기':'다음 문제 →':ids.length>1?'다음 복습 →':'복습 노트로';
-  feedback.innerHTML='<div class="explain"><b>✓ 정답이에요! '+(daily?'　🍎 +1　✦ +1 XP':'')+'</b><p>'+q.why+'</p>'+
+  const summary=pair?'주어 ‘'+word(correct[0])+'’ · 서술어 ‘'+word(correct[1])+'’':span?'선택한 부분 ‘'+correct.map(word).join(' ')+'’':q.answer;
+  feedback.innerHTML='<div class="explain"><b>✓ 정답이에요! '+(daily?'　🍎 +1　✦ +1 XP':'')+'</b><p class="solution">'+escapeHTML(summary)+'</p><p>'+escapeHTML(q.why)+'</p>'+
     (evolved?'<b>✨ '+stages[level()]+' 단계로 진화했어요!</b>':'')+
     (last?'<p>오늘 5문제 완료! '+loot[d.bonus]+' 한 개를 더 받았어요.</p>':'')+'</div><button id="advance" class="primary full">'+label+'</button>';
   $('#advance').onclick=()=>{
@@ -229,20 +261,23 @@ function quiz(ids,daily=false){
   };
   feedback.scrollIntoView({block:'nearest'});$('#advance').focus({preventScroll:true});
  }
+ if(span)paint();
  answer.forEach((b,i)=>b.onclick=()=>{
+  if(finished)return;
+  feedback.innerHTML='';
   if(choices)return check(choices[i]);
-  feedback.innerHTML='';const n=i+1,at=picked.indexOf(n);
-  if(at>=0){if(pair&&at===0)picked.length=0;else picked.splice(at,1)}
-  else if(pair&&picked.length===2)return mark('먼저 바꿀 어절을 다시 눌러 선택을 풀어 주세요.');
+  const n=i+1;
+  if(pair)return check(n);
+  const at=picked.indexOf(n);
+  if(at>=0)picked.splice(at,1);
+  else if(picked.length===correct.length)return mark('바꿀 어절을 한 번 더 눌러 선택을 풀어 주세요.');
   else picked.push(n);
-  answer.forEach((el,j)=>{
-    const rank=picked.indexOf(j+1);el.classList.toggle('chosen',rank>=0);el.classList.toggle('second',pair&&rank===1);
-    el.setAttribute('aria-pressed',String(rank>=0));el.querySelector('small').textContent=rank<0?'':pair?['주어','서술어'][rank]:'✓';
-  });
+  paint();
  });
- if(!choices)$('#check').onclick=()=>{
-  if(pair&&picked.length!==2||!picked.length)return mark(pair?'주어와 서술어를 하나씩 골라 주세요.':'어절을 먼저 골라 주세요.');
-  check((pair?picked:[...picked].sort((a,b)=>a-b)).join(' '));
+ if(span)$('#check').onclick=()=>{
+  const selection=[...picked].sort((a,b)=>a-b);
+  if(selection.some((n,i)=>n!==selection[0]+i))return mark('안긴문장은 한 덩어리예요. 중간에 빠진 어절이 없도록 이어서 고르세요.');
+  check(selection.join(' '));
  };
 }
 function login(){
