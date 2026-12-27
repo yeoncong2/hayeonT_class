@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 // #admin 에서 선생님이 학생별 게임 기록을 보는 곳 (supabase/schema.sql 7번 game_progress)
@@ -45,19 +45,53 @@ export default function GameAdmin() {
   const [cls, setCls] = useState('all');
   const [msg, setMsg] = useState('');
   const info = GAMES[game];
+  const [members, setMembers] = useState({});
+  const [galleryError, setGalleryError] = useState('');
+  const dragon = game === 'sentence-dragon';
+  const requestId = useRef(0);
+  const galleryRequest = useRef(0);
+  const manage = useCallback(async (action = 'list', no = null, alias = null) => {
+    const id = ++galleryRequest.current;
+    const { data, error } = await supabase.rpc('dragon_teacher', {p_action: action, p_no: no, p_alias: alias});
+    if (id !== galleryRequest.current) return;
+    setGalleryError(error ? '전시관 권한을 확인하고 새로고침해 주세요.' : '');
+    if (!error) setMembers(data || {});
+  }, []);
+  function galleryCell(r) {
+    const no = r.student_no, m = members[no];
+    const btn = 'rounded-lg border border-ink px-2 py-1 text-xs whitespace-nowrap';
+    if (galleryError) return '확인 필요';
+    if (!m?.approved) return <button disabled={!r.pin_hash} className={btn+' bg-mint'} onClick={()=>{
+      if (window.confirm(no+' '+r.student_name+' 학생이 우리 반 학생인지 확인하셨나요? 승인 후 학생이 직접 전시할 수 있습니다.')) manage('approve',no);
+    }}>전시관 승인</button>;
+    return <div className="flex flex-wrap items-center gap-1 min-w-[190px]">
+      <span className="text-xs">{m.visible ? '전시 중 · '+m.alias : '승인됨'}</span>
+      {m.visible && <><button className={btn} onClick={()=>{
+        const alias=window.prompt('전시 이름 변경 · 한글 1~8자, 실명 제외',m.alias);
+        if (alias===null) return;
+        if (!/^[가-힣]{1,8}$/.test(alias)) return window.alert('한글 1~8자로 적어 주세요.');
+        manage('rename',no,alias);
+      }}>이름 변경</button>
+      <button className={btn} onClick={()=>manage('hide',no)}>전시 내림</button></>}
+      <button className={btn} onClick={()=>{if(window.confirm('승인을 취소하고 전시물도 숨길까요?')) manage('revoke',no)}}>승인 취소</button>
+    </div>;
+  }
 
   const reload = useCallback(async () => {
+    const id = ++requestId.current;
+    if (dragon) manage();
     const { data, error } = await supabase
       .from('game_progress')
       .select('student_no, student_name, state, done_count, total_count, escaped, fail_count, pin_hash, updated_at')
       .eq('game', game)
       .order('student_no');
+    if (id !== requestId.current) return;
     if (error) setMsg('게임 기록을 불러오지 못했어요. supabase/schema.sql 의 7번을 실행했는지 확인해 주세요. (' + error.message + ')');
     else {
       setRows(data);
       setMsg('');
     }
-  }, [game]);
+  }, [game, dragon, manage]);
   useEffect(() => {
     reload();
   }, [reload]);
@@ -97,7 +131,7 @@ export default function GameAdmin() {
         </h2>
         <div className="flex flex-wrap gap-2">
           {Object.keys(GAMES).length > 1 && (
-            <select value={game} onChange={(e) => setGame(e.target.value)} className="rounded-full border-2 border-ink bg-white px-3 font-jua text-sm">
+            <select value={game} onChange={(e) => {setCls('all');setRows([]);setMembers({});setGame(e.target.value);}} className="rounded-full border-2 border-ink bg-white px-3 font-jua text-sm">
               {Object.entries(GAMES).map(([k, g]) => (
                 <option key={k} value={k}>{g.title}</option>
               ))}
@@ -116,6 +150,7 @@ export default function GameAdmin() {
       <p className="mt-1 text-sm text-ink/70">
         {info.grade}학년 {info.semester}학기 「{info.title}」 · 학생은 학번·이름·비밀번호 4자리로 들어와요. 비밀번호를 잊었거나 10번 틀려 잠긴 학생은 [비번 초기화]를 눌러 주세요.
       </p>
+      {dragon && <p className="mt-2 text-sm">{galleryError || '전시관은 실제 학급을 확인한 학생만 승인해 주세요. 승인 후 학생이 직접 전시합니다. 비밀번호 초기화 시 전시 승인이 취소됩니다.'}</p>}
       {msg && <p className="card my-3 p-3 font-jua text-sm">{msg}</p>}
       {!msg && !shown.length && <p className="card my-3 p-3 font-jua text-sm">아직 기록이 없어요.</p>}
       {shown.length > 0 && (
@@ -128,6 +163,7 @@ export default function GameAdmin() {
                 {info.parts.map((p) => (
                   <th key={p.head} className="p-2">{p.head}</th>
                 ))}
+                {dragon && <th className="p-2">우리 반 전시관</th>}
                 <th className="p-2">전체</th>
                 <th className="p-2">{info.extra.head}</th>
                 <th className="p-2">마지막 저장</th>
@@ -146,6 +182,7 @@ export default function GameAdmin() {
                   {info.parts.map((p) => (
                     <td key={p.head} className="p-2 text-center">{p.count(r.state)}/{p.max}</td>
                   ))}
+                  {dragon && <td className="p-2">{galleryCell(r)}</td>}
                   <td className="p-2 text-center font-jua">
                     {r.done_count}/{r.total_count || info.total} {r.escaped && '🎉'}
                   </td>

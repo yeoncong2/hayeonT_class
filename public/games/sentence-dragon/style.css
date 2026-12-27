@@ -139,3 +139,30 @@ nav{gap:1px}nav button{padding:9px;font-size:.8rem}nav button:not(#user) svg{dis
  .heading{align-items:center}
 }
 @media(max-width:359px){.bar{gap:1px}nav button{padding:6px 4px;font-size:12px}.brand{font-size:.95rem}#user{padding:7px 5px}.brand svg{width:26px}#name b{font-size:.78rem}}
+
+/* 우리 반 전시관 */
+dialog.roomy{max-width:min(94%,820px);background:linear-gradient(#e7f7f1,#fffef9 230px)}
+.exhibits,.grouping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.grouping{gap:7px;margin:5px 0}
+.grouping .item{font-size:.9rem;padding:10px 5px}
+.grouping .item:disabled,.react button:disabled{opacity:.6}
+.exhibit{background:#fffef9;box-shadow:0 4px #e0e6d8;border:1px solid #d7e4db;border-radius:20px;overflow:hidden;text-align:center}
+.portraitBtn{padding:0;display:block;width:100%}
+.portraitBtn b,.portraitBtn small{display:block;margin:4px 0}
+.portrait{width:100%;display:block;background:linear-gradient(#88d4ed,#fef6cb);margin-bottom:8px}
+.ground1{background:linear-gradient(#ffaeac,#ffefca)}.ground2{background:linear-gradient(#98c4ed,#dcfafa)}.ground3{background:linear-gradient(#545483,#ccb7ef)}
+.mini-preview{width:210px;margin:auto;border-radius:18px;overflow:hidden}
+.mini-preview .portrait{margin:0}
+.react{border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;min-height:48px;gap:7px}
+.react button{font-size:.88rem;padding:9px 7px}
+#prefix,#suffix{flex:1}
+#care .row{justify-content:center}
+#pane .portraitBtn small{font-size:.81rem}
+@media(max-width:580px){
+ .exhibits{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .react{gap:0}.react button,.react small{font-size:.78rem;padding:8px 3px}
+ .grouping .item{font-size:.8rem}
+ .roomy .row button{font-size:.83rem;padding:9px 6px}
+ #pane .row button{min-width:70px}
+}
+

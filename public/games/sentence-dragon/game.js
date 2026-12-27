@@ -29,6 +29,7 @@ const dot=i=>'<i class="dot" style="background:'+colors[i][0]+'"></i>';
 const progress=(v,color='#42b98d')=>'<div class="meter"><i style="width:'+Math.min(100,v)+'%;--color:'+color+'"></i></div>';
 const nameOf=()=>escapeHTML(state.name);
 function popup(title,html,lock=false){
+ dlg.classList.remove('roomy');
  pane.innerHTML='<div class="line"><h2 tabindex="-1" id="title">'+title+'</h2>'+(lock?'':icon('close','×','close','','aria-label="닫기"'))+'</div>'+html;
  dlg.dataset.lock=lock?'yes':'';
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$('#title').focus({preventScroll:true});
@@ -61,7 +62,7 @@ function render(){
  if(!visitor)plan();
  const s=state,d=s.day,lv=level(),n=d.solved.length;
  const time=(new Date().getUTCHours()+9)%24;
- const look=visitor||{stage:lv,type:s.type,wear:s.wear,background:s.bg};
+ const look=visitor||myLook();
  const night=(time>=19||time<6)&&look.background===0;
  $('#scene').className='diorama bg'+look.background+(night?' night':'');
  island?.update({...look,palette:colors[look.type],still,night});
@@ -71,11 +72,11 @@ function render(){
    canvas.style.background='url(fallback-'+look.stage+'.webp) center / contain no-repeat';
    canvas.setAttribute('aria-label','기본 그림 모드 · 쓰다듬기');
  }
- $('#name').innerHTML=visitor?'<b>친구의 '+names[look.type]+' 드래곤</b><small>'+stages[look.stage]+'</small>':'<b>'+nameOf()+' ✎</b><small>'+names[s.type]+' 드래곤 · '+stages[lv]+'</small>';
+ $('#name').innerHTML=visitor?'<b>'+safeAlias(look.alias||'친구의 '+names[look.type]+' 드래곤')+'</b><small>'+stages[look.stage]+'</small>':'<b>'+nameOf()+' ✎</b><small>'+names[s.type]+' 드래곤 · '+stages[lv]+'</small>';
  $('#name').disabled=!!visitor;
  $('#hatch').hidden=!!lv||!!visitor;
  $('#dress').hidden=!!visitor;
- $('#care').innerHTML=visitor?'<div style="grid-column:1/-1">'+wide('return','내 둥지로 돌아가기')+'</div>':
+ $('#care').innerHTML=visitor?'<div style="grid-column:1/-1">'+'<div class="row">'+icon('return','내 둥지','soft')+icon('photo','기념사진','soft')+icon('gallery','전시관','primary')+'</div>'+'</div>':
  [['feed',s.gift==null?'🍎':loot[s.gift].split(' ')[0],'먹이 '+s.food],['play','🎾','놀아 주기'],['wash','🫧','목욕'],['sleep','🌙','재우기']].map(([a,e,t])=>icon(a,'<b>'+e+'</b>'+t)).join('');
  $('#today').innerHTML='<div class="line"><h2>오늘의 문장 미션</h2>'+tag(n+' / 5')+'</div><div class="steps">'+d.ids.map((id,i)=>'<i class="'+(i<n?'on':i===n?'now':'')+'">'+(i<n?'✓':i+1)+'</i>').join('')+'</div>'+
  wide(n===5?'review':'mission',n===5?'오늘의 미션 완료 · 복습하기':n?'이어서 풀기　→':'미션 시작하기　→')+
@@ -120,7 +121,7 @@ function styleMenu(){
   const needs=unlock[i],locked=state.xp<needs;
   return icon('wear',v+(locked?' · '+needs+' XP':''),'item '+(state[key]===i?'chosen':''),key+i,locked?'disabled':'')
  }).join('');
- popup('내 드래곤 꾸미기',(island?'':'<p class="note">이 기기는 기본 그림 모드예요. 속성과 장식은 저장되며 3D 지원 기기에서 볼 수 있어요.</p>')+'<h3>장식</h3><div class="grid">'+options(wardrobe,'wear',[0,1,3,5])+'</div><h3>둥지</h3><div class="grid">'+options(grounds,'bg',[0,2,5,10])+'</div><h3>속성 열매</h3><p class="muted">5문제를 마치면 원하는 열매를 골라 속성을 바꿀 수 있어요. 먹이는 줄어들지 않아요.</p><div class="grid">'+names.slice(1).map((v,j)=>icon('type',dot(j+1)+v+' 드래곤','item '+(state.type===j+1?'chosen':''),j+1,state.xp<5?'disabled':'')).join('')+'</div>');
+ popup('내 드래곤 꾸미기','<div class="row">'+icon('atelier','생김새 · 특별한 모습','primary')+icon('photo','📷 기념사진','soft')+'</div>'+(island?'':'<p class="note">이 기기는 기본 그림 모드예요. 속성과 장식은 저장되며 3D 지원 기기에서 볼 수 있어요.</p>')+'<h3>장식</h3><div class="grid">'+options([...wardrobe,petals[season()]+' 장식'],'wear',[0,1,3,5,1])+'</div><h3>둥지</h3><div class="grid">'+options(grounds,'bg',[0,2,5,10])+'</div><h3>속성 열매</h3><p class="muted">5문제를 마치면 원하는 열매를 골라 속성을 바꿀 수 있어요. 먹이는 줄어들지 않아요.</p><div class="grid">'+names.slice(1).map((v,j)=>icon('type',dot(j+1)+v+' 드래곤','item '+(state.type===j+1?'chosen':''),j+1,state.xp<5?'disabled':'')).join('')+'</div>');
 }
 function guide(){
  popup('성장 도감','<p>'+nameOf()+' · '+notes[state.personality]+' '+names[state.type]+' 드래곤</p>'+
@@ -128,22 +129,23 @@ function guide(){
  '<h3>만난 속성 '+state.seen.length+' / 9</h3><div class="grid">'+names.map((v,i)=>'<div>'+dot(i)+v+(state.seen.includes(i)?' ✓':'')+'</div>').join('')+'</div><p class="muted">유년기부터 꾸미기에서 속성 열매를 선택해 보세요.</p>'+wide('dress','꾸미기 열기'));
 }
 function friends(error=''){
- const code='D'+[level(),state.type,state.wear,state.bg].join('');
+ const code='D'+encodeLook(myLook());
  popup('친구 드래곤','<p>이름이나 학번 없이 친구의 드래곤 모습을 만날 수 있어요. 친구가 성장하면 새 코드를 받아 주세요.</p><div class="note line"><span>내 모습 코드</span><b>'+code+'</b></div>'+
- '<form id="postcard"><label>친구의 모습 코드<input name="code" maxlength="5" placeholder="D로 시작하는 다섯 글자" autocapitalize="characters" required></label><p class="no">'+error+'</p><button class="primary full">친구의 둥지 방문</button></form>'+
+ '<form id="postcard"><label>친구의 모습 코드<input name="code" maxlength="13" placeholder="D로 시작하는 모습 코드" autocapitalize="characters" required></label><p class="no">'+error+'</p><button class="primary full">친구의 둥지 방문</button></form>'+
  '<h3>최근에 만난 모습</h3><div class="grid">'+state.friends.map(v=>icon('visit',dot(+v[2])+names[+v[2]]+' · '+stages[+v[1]],'item',v)).join('')+'</div>');
  $('#postcard').onsubmit=e=>{
   e.preventDefault();const v=e.target.code.value.toUpperCase().trim();
-  if(!/^D[0-5][0-8][0-3][0-3]$/.test(v))return friends('모습 코드를 다시 확인해 주세요.');
+  if(!validCode(v))return friends('모습 코드를 다시 확인해 주세요.');
   state.friends=[v,...state.friends.filter(c=>c!==v)].slice(0,8);save();visit(v)
  };
 }
+function validCode(v){return v[0]==='D'&&!!decodeLook(v.slice(1)+(v.length===5?'00000000':''))}
 function visit(v){
- if(!/^D[0-5][0-8][0-3][0-3]$/.test(v))return;
- visitor={stage:+v[1],type:+v[2],wear:+v[3],background:+v[4]};dlg.close();render();speak('내 둥지에 온 걸 환영해!','pet');
+ if(!validCode(v))return;
+ visitor=decodeLook(v.slice(1)+(v.length===5?'00000000':''));dlg.close();render();speak('내 둥지에 온 걸 환영해!','pet');
 }
 function help(){
- popup('드래곤 사육 안내','<h3>1. 첫 만남</h3><p>알을 깨우고 별명을 붙여 주세요. 드래곤을 누르면 친밀도가 올라가요.</p><h3>2. 하루 5분에서 10분</h3><p>한국 시간 자정마다 미션 5개가 준비돼요. 고쳐 맞혀도 먹이와 경험치를 똑같이 받아요. 맞히기 어려웠던 문제는 이틀 뒤부터 다시 나와요.</p><h3>3. 함께 성장하기</h3><p>미션 5개를 다 풀면 추가 먹이를 받아요. 놀아 주면 체력과 청결도가 줄고, 목욕과 잠으로 회복할 수 있어요. 쉬는 날에도 능력치는 그대로예요.</p><p>복습 노트의 연습 문제에는 보상이 없어요. 도감에서 성장 단계를 확인해 보세요.</p>'+wide('guide','성장 도감 보기'));
+ popup('드래곤 사육 안내','<h3>1. 첫 만남</h3><p>알을 깨우고 별명을 붙여 주세요. 드래곤을 누르면 친밀도가 올라가요.</p><h3>2. 하루 5분에서 10분</h3><p>한국 시간 자정마다 미션 5개가 준비돼요. 고쳐 맞혀도 먹이와 경험치를 똑같이 받아요. 맞히기 어려웠던 문제는 이틀 뒤부터 다시 나와요.</p><h3>3. 함께 성장하기</h3><p>미션 5개를 다 풀면 추가 먹이를 받아요. 놀아 주면 체력과 청결도가 줄고, 목욕과 잠으로 회복할 수 있어요. 쉬는 날에도 능력치는 그대로예요.</p><p>복습 노트의 연습 문제에는 보상이 없어요. 도감에서 성장 단계를 확인해 보세요.</p><h3>4. 우리 반 전시관</h3><p>학교 기록으로 로그인한 뒤 선생님 승인을 받으면 내 드래곤을 전시할 수 있어요. 친구의 둥지로 놀러 가고, 전시관을 열어 선물받은 먹이를 받아 보세요.</p>'+wide('guide','성장 도감 보기'));
 }
 // 미션과 복습은 풀이 화면을 공유하되 미션에서만 보상한다.
 function review(){
@@ -268,7 +270,7 @@ function login(){
    }
    const unsent=getLocal(gameKey+'-pending-'+no);
    const newer=unsent?.v===1&&(unsent.saved||0)>(data.state?.saved||0);
-   account={no,pin};visitor=null;state=restore(newer?unsent:data.state);
+   galleryData=null;account={no,pin};visitor=null;state=restore(newer?unsent:data.state);
    dlg.close();render();if(newer)save();
    toast('학교 기록으로 들어왔어요.');
   }catch{err.textContent='서버와 연결하지 못했어요. 연습 모드로 계속할 수 있어요.'}
@@ -288,7 +290,7 @@ const actions={
  friends:()=>friends(),visit,return:()=>{visitor=null;render()},
  sync:()=>{sendPending();dlg.close()},
  logout:()=>{if(saving||pendingSave)return popup('저장 확인','<p>학교에 아직 보내지 못한 기록이 있어요. 연결을 확인하고 다시 시도해 주세요.</p>'+wide('sync','저장 다시 시도')+icon('leave','이 기기에 임시 저장하고 나가기','soft full')) ;actions.leave()},
- leave:()=>{if(saving){dlg.close();return toast('저장 중이에요. 잠시 후 다시 시도해 주세요.')}account=null;pendingSave=null;offline=false;state=restore(getLocal(localKey));visitor=null;dlg.close();render()}
+ leave:()=>{if(saving){dlg.close();return toast('저장 중이에요. 잠시 후 다시 시도해 주세요.')}galleryData=null;account=null;pendingSave=null;offline=false;state=restore(getLocal(localKey));visitor=null;dlg.close();render()}
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
@@ -300,5 +302,5 @@ function boot(){
  try{island=makeIsland($('canvas'))}catch(e){console.warn('3D 렌더링을 지원하지 않아 기본 그림을 사용해요.',e)}
  document.body.classList.toggle('quiet',still);render();
 }
-boot();
+document.addEventListener('DOMContentLoaded',boot);
 setInterval(()=>{if(!dlg.open&&state.day.date!==today()){visitor=null;render()}},60000);

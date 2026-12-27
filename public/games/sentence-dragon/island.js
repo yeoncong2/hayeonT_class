@@ -76,9 +76,27 @@ function makeIsland(canvas) {
    if(j%4===1)ball(tail,deep,1.69*f,.73*f**4+.36-.26*f,-.65*Math.sin(f*Math.PI),.09,.16,.1)
  }
  const tip=gem(tail,gold,1.7,.86,0,.18,.3);tip.rotation.z=-.28;
- const wings=[],eyes=[],arms=[],feet=[],horns=[],tufts=[];
+ const wings=[],eyes=[],arms=[],feet=[],horns=[],tufts=[],ears=[],arcs=[],stripes=[],branches=[];
+ const tailBud=group(tail,1.7,.86,0);
+ for(const k of [-1,1])ball(tailBud,wing,.096*k,0,0,.14,.27,.095).rotation.z=-k*.58;
+ const stars=group(pet);
+ for(let j=0;j<13;j++) {
+  const a=j*TAU/13;
+  const star=group(stars,1.94*Math.cos(a),1.72+Math.sin(a)*1.46,Math.sin(a*3)*.8);
+  gem(star,whiteLight,0,0,0,.032,.122);
+  gem(star,gold,0,0,0,.027,.082).rotation.z=1.57;
+ }
+ const seasonal=group(head,.74,.86,.61);
+ const petal=material('#ffb5de');
+ for(let i=0;i<6;i++)ball(seasonal,petal,.17*Math.cos(i*TAU/6),.17*Math.sin(i*TAU/6),0,.122,.12,.075);
+ ball(seasonal,gold,0,0,.06,.13);
+
  for(const k of [-1,1]){
    const w=group(body,k*.52,1.29,-.22);wings.push(w);
+   const rainbow=group(w);stripes.push(rainbow);
+   ['#fa777d','#ffc343','#80eea8','#73e9ff','#cb84ff'].forEach((c,i)=>{
+    arc(rainbow,c,[[.24,.12+.074*i,.15],[.61,.21+.086*i,.157],[1,.36+.114*i,.16]],.045)
+   });
    const edge=[[0,0],[.38,.66],[1.1,1.06],[1.02,.72],[1.18,.32],[.87,.34],[.77,.03],[.4,.12],[.26,-.15]];
    inset(w,deep,edge,.07);inset(w,wing,edge.map(([x,y])=>[x*.83+.085,y*.76+.09]),.09);
    arc(w,deep,[[.05,.02,.13],[.44,.59,.13],[1.08,1.04,.12]],.06);
@@ -92,13 +110,18 @@ function makeIsland(canvas) {
  ball(head,skin,0,.24,0,1.16,1.01,.94);
  ball(head,skin,0,-.035,.09,1.196,.756,.965);
  for(const k of [-1,1]){
-   const ear=group(head,k*.96,.56,0);ear.rotation.z=-k*.91;
+   const ear=group(head,k*.96,.56,0);ears.push(ear);ear.rotation.z=-k*.91;
    ball(ear,deep,0,.19,0,.223,.46,.183);
    ball(ear,wing,0,.21,.103,.159,.334,.102);
    const horn=group(head,k*.65,.93,-.15);horn.rotation.z=-k*.38;horns.push(horn);
+   const branch=group(horn,0,.28,0);branches.push(branch);
+   arc(branch,gold,[[0,0,0],[k*.17,.088,.04],[k*.24,.36,.035]],.052);
+   ball(branch,wing,k*.24,.36,.035,.07);
    cone(horn,vanilla,0,.236,0,.208,.049,.599);ball(horn,vanilla,0,.525,0,.052);
    ring(horn,gold,0,.07,0,.168,.036);
    const eye=group(head,k*.509,.249,.867);eye.rotation.y=.355*k;eyes.push(eye);
+   const smile=arc(head,ink,[[k*.36,.23,.99],[k*.50,.32,.97],[k*.65,.23,.88]],.035);
+   arcs.push(smile);
    ball(eye,eyeMat,0,0,0,.178,.243,.111);
    ball(eye,'#754532',0,-.106,.037,.143,.111,.069);
    ball(eye,whiteLight,-.052,.09,.104,.06);
@@ -143,12 +166,34 @@ function makeIsland(canvas) {
    if(key===signature)return;
    signature=key;state=s;const {palette,stage,wear,background,night}=s;
    skin.color.set(palette[0]);deep.color.set(palette[1]);wing.color.set(palette[2]);
+   const parts=s.parts||[0,0,0,0,0,0], rare=s.rare||0;
+   stars.visible=rare===3;
+   stripes.forEach(g=>g.visible=rare===1);
+   seasonal.visible=wear===4;
+   petal.color.set(['#9fe4fa','#ff99b4','#ffcd4c','#fc835d'][s.season||0]);
+   if(rare===4){skin.color.set('#eeaaff');deep.color.set('#4361cb');wing.color.set('#62e9ff')}
+   eyeMat.color.set(rare===2?'#6a33ac':'#24182c');
+   body.scale.setScalar(stage===0?.79:.81+stage*.039);
+   body.scale.x*=[1,1.13,.88][parts[5]];
+   body.scale.y*=[1,.94,1.05][parts[5]];
+   tail.scale.setScalar([1,1.13,.92][parts[2]]);
+   tailBud.visible=parts[2]===2;
+   tip.visible=!tailBud.visible;
+   ears.forEach((e,i)=>{
+    e.rotation.z=(i?1:-1)*[-.91,-.39,-1.74][parts[3]];
+    e.scale.y=[1,1.5,1.12][parts[3]];
+   });
    sky.intensity=night?1.5:1.84;light.intensity=night?1.45:2.12;
    grass.color.set(['#97d966','#ffaeae','#8edbd9','#b0a2f3'][background]);
    shell.visible=!stage;tail.visible=stage>1;
-   body.scale.setScalar(stage===0?.79:.81+stage*.039);
    head.scale.setScalar(1.05-stage*.028);
-   horns.forEach(o=>o.scale.y=.42+stage*.16);
+   horns.forEach((o,i)=>{
+     o.scale.y=(.42+stage*.16)*[1,1.34,.94][parts[0]];
+     o.rotation.z=(i?1:-1)*[-.38,-.63,-.19][parts[0]];
+     o.children[0].material=material(rare===2?gold:vanilla);
+     o.children[1].material=o.children[0].material;
+     branches[i].visible=parts[0]===2;
+   });
    tufts.forEach(o=>o.visible=stage>=3);
    hat.visible=wear===1;bow.visible=wear===2;specs.visible=wear===3;crown.visible=stage===5&&wear!==1;
    draw(performance.now(),true);
@@ -183,7 +228,14 @@ function makeIsland(canvas) {
    head.rotation.z=love?.2*Math.sin(dt*8):nap?wave*.28:.033*Math.sin(t*1.62);
    head.rotation.x=(eat?.31*Math.abs(Math.sin(dt*5)):nap?.36*wave:.03*breathe)+(slow?0:tilt);
    head.rotation.y=slow?0:turn*.5;
-   eyes.forEach(e=>e.scale.y=nap||love||(!slow&&blink<.134)?.08:1);
+   const parts=state.parts||[0,0,0,0,0,0];
+   const happy=nap||love||parts[4]===2;
+   eyes.forEach((e,i)=>{
+     e.visible=!happy;arcs[i].visible=happy;
+     e.rotation.z=parts[4]===1?(i?1:-1)*.39:0;
+     e.scale.y=!slow&&blink<.134?.08:parts[4]===1?.74:1;
+   });
+   stars.rotation.z=t*.38;
    openMouth.visible=tongue.visible=(eat&&Math.sin(dt*10)>.1)||play||love;
    tail.rotation.y=.23*Math.sin(t*2.15);
    arms.forEach((a,j)=>a.rotation.x=.28+(love||play?1.6+.5*Math.sin(t*11+j):.06*breathe));
@@ -196,7 +248,7 @@ function makeIsland(canvas) {
      const k=j?1:-1;
      w.visible=state.stage>=1;
      const size=.77+.082*state.stage;
-     w.scale.set(k*size,size,size);
+     w.scale.set(k*size*[1,1.25,.86][parts[1]],size*[1,.84,1.38][parts[1]],size);
      w.rotation.y=k*(.45+Math.sin(t*(play?14:3))*(play?.57:.22));
      w.rotation.z=k*(-.21+.1*breathe+(play?.19:0));
    });
@@ -209,5 +261,5 @@ function makeIsland(canvas) {
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();raf=requestAnimationFrame(frame);
  canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const rect=canvas.getBoundingClientRect();aim=((e.clientX-rect.left)/rect.width-.5)*1.4;tilt=((e.clientY-rect.top)/rect.height-.5)*.32});
  canvas.addEventListener('pointerleave',()=>{aim=tilt=0});
- return {update,react(a){action=a;start=performance.now();draw(start,true)}};
+ return {update,capture(){draw(performance.now(),true);return canvas},react(a){action=a;start=performance.now();draw(start,true)}};
 }
