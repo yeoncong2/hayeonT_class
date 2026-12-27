@@ -2,8 +2,6 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronRight, Download, ExternalLink, FileText, Hourglass, Image as ImageIcon, Link2, Paperclip, Presentation, Table, Trophy } from 'lucide-react';
 import { TONE } from '../lib/colors';
-import SectionTitle from './SectionTitle';
-import SideMenu from './SideMenu';
 
 export const FILE_TYPE = {
   pdf: { label: 'PDF 보기', icon: FileText, tone: 'bg-pink' },
@@ -42,7 +40,7 @@ const siteName = (url) => {
 };
 
 // 수행평가마다 결과물 칸 하나. content.json 의 url 에 퀴즈앤·패들릿 주소를 넣으면 새 탭으로 열려요.
-function ResultSlot({ url }) {
+function ResultSlot({ url, label="결과물" }) {
   const link = url?.trim();
   if (!link) {
     return (
@@ -60,7 +58,7 @@ function ResultSlot({ url }) {
       rel="noopener noreferrer"
       className="flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-pink px-3 py-3 font-jua text-lg shadow-pop-sm transition-transform hover:-translate-y-0.5"
     >
-      <Trophy size={18} strokeWidth={2.5} /> 결과물
+      <Trophy size={18} strokeWidth={2.5} /> {label}
       <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-xs">
         {siteName(link)} <ExternalLink size={12} strokeWidth={2.5} />
       </span>
@@ -99,15 +97,9 @@ function FormSlot({ form, grade }) {
   );
 }
 
-function ReadingPortfolio({ data, grades, grade, onGrade }) {
+function ReadingPortfolio({ data, grade }) {
   const tone = TONE[data.color] || TONE.sky;
-  // 왼쪽 학년 메뉴와 같은 학년을 보여 주고, 여기 탭을 눌러도 왼쪽 메뉴가 같이 바뀌어요.
   const tab = grade;
-  const setTab = onGrade;
-  const items = data.grades.map((x) => {
-    const g = grades.find((y) => y.grade === x.grade);
-    return { value: x.grade, label: g?.label || `${x.grade}학년`, tone: TONE[g?.color]?.bg || 'bg-white' };
-  });
   const cur = data.grades.find((x) => x.grade === tab);
   return (
     <motion.article
@@ -133,11 +125,9 @@ function ReadingPortfolio({ data, grades, grade, onGrade }) {
             <FormSlot key={f.label} form={f} grade={tab} />
           ))}
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Filter items={items} value={tab} onChange={setTab} label="독서 포트폴리오 학년" id="readingGradePill" />
-        </div>
+
         <div className="mt-3">
-          <ResultSlot url={cur?.url} />
+          {cur?.url && <ResultSlot url={cur.url} />}
         </div>
       </div>
     </motion.article>
@@ -153,16 +143,41 @@ const SEMESTERS = [
 const yearOf = (t) => t.year || 2026;
 const YEAR_TONES = ['bg-lilac', 'bg-mint', 'bg-peach', 'bg-butter'];
 
-export default function AssessmentGallery({ tasks, grades, years: yearConf, reading, onUnit }) {
+const tips = {
+  'g1-energy':'에너지 관련 글에서 핵심 정보와 출처를 확인하고 카드 순서대로 정리해요.',
+  'g1-argue':'주장과 근거가 잘 연결되는지 소리 내어 읽어 봐요.',
+  'g2-hunmin':'네 컷의 흐름 속에서 훈민정음 창제 정신이 드러나는지 확인해요.',
+  'g2-news':'인터뷰 내용과 사진 사용에 동의를 받았는지 확인해요.',
+  'g3-era':'시대적 배경을 보여 주는 사건과 기사 속 사실을 대조해요.',
+  'g3-argue':'예상되는 반론과 그에 대한 답을 생각해 봐요.',
+};
+function TaskGuide({task:t}) {
+  return <div className="mt-auto pt-4">
+    <div className="mb-3 flex flex-wrap gap-2 text-sm">
+      {t.date && <span className="chip bg-sky">실시 {t.date}</span>}
+      {t.deadline && <span className="chip bg-butter">마감 {t.deadline}</span>}
+    </div>
+    <details className="mb-4 rounded-xl bg-cream p-3 text-sm">
+      <summary className="cursor-pointer font-jua text-base">준비물과 제출 방법</summary>
+      <p className="my-2">{tips[t.id] || t.desc}</p>
+      <p>{t.instructions || (t.url ? '아래 결과물 게시판에서 게시 방법을 확인하고 완성한 작품을 올려요. 친구 작품에는 구체적인 칭찬과 질문을 남겨요.' : '제출 방법은 수업 중 선생님 안내를 확인해요.')}</p>
+      {(!t.date || !t.deadline) && <p className="mt-2">일정은 선생님 공지를 확인해요.</p>}
+      {[[t.rubricUrl,'평가 기준표'],[t.exampleUrl,'예시 작품']].map(([url,label])=>url &&
+        <a className="btn mt-3 mr-2 bg-white" href={url} target="_blank" rel="noreferrer" key={label}>{label}</a>)}
+    </details>
+    {t.url && <ResultSlot url={t.url} label="제출 · 작품 감상"/>}
+  </div>;
+}
+
+export default function AssessmentGallery({ tasks, grades, years: yearConf, reading, onUnit, grade }) {
   // 학년도 탭: content.json 의 years.list 와 tasks 에 있는 year 를 모아 최신 학년도부터 보여 줘요.
   // 처음 열리는 탭은 years.current(올해 학년도)이고, 없으면 가장 최신 학년도예요.
   const years = useMemo(
     () => [...new Set([...(yearConf?.list || []), ...tasks.map(yearOf), ...(reading ? [yearOf(reading)] : [])])].sort((a, b) => b - a),
-    [tasks, yearConf]
+    [tasks, yearConf, reading]
   );
   const yearItems = useMemo(() => years.map((y, i) => ({ value: y, label: `${y}학년도`, tone: YEAR_TONES[i % YEAR_TONES.length] })), [years]);
   const [year, setYear] = useState(() => (years.includes(yearConf?.current) ? yearConf.current : years[0] ?? 2026));
-  const [grade, setGrade] = useState(grades[0]?.grade || 1);
   const [semester, setSemester] = useState(2);
 
   // semester 가 없는 예전 항목은 2학기로 봐요.
@@ -171,54 +186,17 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
     () => tasks.filter((t) => yearOf(t) === year && semOf(t) === semester && t.grade === grade),
     [tasks, year, grade, semester]
   );
-  // 학년 메뉴에 그 학년 수행평가 개수를 작게 보여 줘요.
-  const counts = useMemo(() => {
-    const c = {};
-    tasks.forEach((t) => {
-      if (yearOf(t) === year && semOf(t) === semester) c[t.grade] = (c[t.grade] || 0) + 1;
-    });
-    return c;
-  }, [tasks, year, semester]);
-  const cur = grades.find((g) => g.grade === grade);
-  const curTone = TONE[cur?.color] || TONE.sky;
 
   return (
-    <section id="assessment" className="scroll-mt-16 px-4 py-12 sm:py-16">
-      <div className="mx-auto max-w-6xl">
-        <SectionTitle
-          no={3}
-          tag="수행평가 전시관"
-          tone="bg-mint"
-          title="학년별 수행평가 🖼️"
-          desc="학년도와 학기, 왼쪽의 학년을 골라 수행평가를 살펴봐요. 결과물 칸을 누르면 결과물을 올리고 친구들 작품도 볼 수 있어요."
-        >
-          <div className="mt-2 flex flex-wrap gap-3">
+    <section id="assessment">
+      <div>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <Filter items={yearItems} value={year} onChange={setYear} label="학년도" id="galleryYearPill" />
             <Filter items={SEMESTERS} value={semester} onChange={setSemester} label="학기" id="gallerySemesterPill" />
           </div>
-        </SectionTitle>
-
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8">
-          <nav aria-label="학년 고르기" className="shrink-0 lg:sticky lg:top-20 lg:w-44">
-            <SideMenu
-              title="학년"
-              items={grades.map((g) => ({ value: g.grade, label: g.label, emoji: g.emoji, tone: g.color, count: counts[g.grade] }))}
-              value={grade}
-              onChange={setGrade}
-            />
-          </nav>
-
-          <div className={`min-w-0 flex-1 rounded-3xl border-2 border-ink p-3 sm:p-5 ${curTone.soft}`}>
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className={`rounded-full border-2 border-ink px-4 py-1 font-jua text-xl shadow-pop-sm sm:text-2xl ${curTone.bg}`}>
-                {cur?.emoji} {cur?.label} 수행평가
-              </span>
-              <span className="text-sm text-ink/80">
-                {year}학년도 {semester}학기
-              </span>
-            </div>
-
-        {reading && yearOf(reading) === year && <ReadingPortfolio data={reading} grades={grades} grade={grade} onGrade={setGrade} />}
+        <div>
+          <div>
+        {reading && yearOf(reading) === year && <ReadingPortfolio data={reading} grade={grade} />}
 
         {list.length === 0 && (
           <motion.div
@@ -275,9 +253,7 @@ export default function AssessmentGallery({ tasks, grades, years: yearConf, read
                       )}
                     </div>
                     <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{t.desc}</p>
-                    <div className="mt-auto pt-4">
-                      <ResultSlot url={t.url} />
-                    </div>
+                    <TaskGuide task={t}/>
                   </div>
                 </motion.article>
               );

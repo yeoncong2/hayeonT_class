@@ -32,7 +32,7 @@ export default function AnswerAdmin() {
 
   // 날짜별로 묶어서 보여 줘요.
   const days = rows.reduce((acc, r) => {
-    (acc[r.question_key] ||= []).push(r);
+    (acc[r.question_key + ' ' + (r.question?.match(/^\[[123]학년\]/)?.[0] || '공통')] ||= []).push(r);
     return acc;
   }, {});
 
@@ -65,3 +65,4 @@ export default function AnswerAdmin() {
     </section>
   );
 }
+

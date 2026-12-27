@@ -17,7 +17,7 @@ export default function GradePicker({ grades, current, onPick }) {
           tag="학년 고르기"
           tone="bg-pink"
           title="몇 학년 탐구 대원인가요? 🎒"
-          desc="내 학년을 누르면 그 학년의 단원 탐험으로 바로 이동해요."
+          desc="학년을 고르면 우리 학년의 수업과 수행평가가 함께 열려요."
           compact
         />
 
@@ -35,7 +35,8 @@ export default function GradePicker({ grades, current, onPick }) {
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.06 }}
-                aria-label={`${g.label} 단원 탐험으로 이동`}
+                aria-pressed={on}
+                aria-label={`${g.label} 국어 교실로 이동`}
                 className={`group card flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center sm:flex-row sm:gap-4 sm:p-4 sm:text-left ${
                   on ? 'ring-4 ' + t.ring : ''
                 }`}
@@ -67,3 +68,4 @@ export default function GradePicker({ grades, current, onPick }) {
     </section>
   );
 }
+

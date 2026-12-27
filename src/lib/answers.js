@@ -48,7 +48,7 @@ export function checkAnswer(nickname, body) {
 export async function fetchAnswers(questionKey) {
   const { data, error } = await supabase
     .from(TABLE)
-    .select('id, nickname, body, created_at')
+    .select('id, nickname, body, question, created_at')
     .eq('question_key', questionKey)
     .order('created_at', { ascending: true })
     .limit(500);
@@ -60,7 +60,7 @@ export async function postAnswer({ questionKey, question, nickname, body }) {
   const { data, error } = await supabase
     .from(TABLE)
     .insert({ question_key: questionKey, question: question.slice(0, 300), nickname, body })
-    .select('id, nickname, body, created_at')
+    .select('id, nickname, body, question, created_at')
     .single();
   if (error) throw error;
   return data;
@@ -100,3 +100,4 @@ export function saveLocal(questionKey, list) {
 export const DEMO = [
   { id: 'demo-1', nickname: '하연샘', body: '첫 열매는 선생님이 달아 둘게요. 여러분의 생각으로 나무를 채워 주세요! 🍎', created_at: null, demo: true },
 ];
+
