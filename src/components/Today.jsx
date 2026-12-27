@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
 import { Resources } from './UnitExplorer';
 
-const day = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const goals = {
   '길':'인상 깊은 구절을 골라 작품 속 길의 의미를 설명할 수 있다.',
   '사랑하는 별 하나':'시 속 표현에서 말하는 이의 마음을 짐작할 수 있다.',
@@ -47,7 +45,6 @@ const goals = {
   '추론하며 읽기':'글에 나타난 단서를 찾아 생략된 내용을 짐작할 수 있다.',
   '논리적으로 읽기':'주장과 근거를 구분하고 근거의 타당성을 판단할 수 있다.',
 };
-const key = grade => 'explorer.today.' + grade;
 
 function options(content, grade) {
   const g = content.grades.find(x => x.grade === grade);
@@ -60,7 +57,6 @@ function options(content, grade) {
       return {
         id: [grade, semester, unit.no, index + 1].join('-'),
         semester, unit, lesson, tasks,
-        ready: Boolean(lesson.textbook || lesson.worksheet || lesson.video || lesson.game || tasks.length),
       };
     })));
 }
@@ -71,60 +67,13 @@ export function sharedLesson(content) {
   return options(content, Number(id.split('-')[0])).find(item => item.id === id);
 }
 
-function read(grade) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key(grade)));
-    if (saved?.day === day()) return saved.id;
-  } catch { /* 저장이 제한돼도 링크로 바로 열 수 있어요. */ }
-  return '';
-}
-
-export default function Today({ content, grade, onSemester, onUnit, shared }) {
-  const [choice, setChoice] = useState(() => shared?.id || read(grade));
-  const [message, setMessage] = useState('');
-  const entries = options(content, grade);
-  const selected = entries.find(item => item.id === choice);
-  const url = new URL(location.pathname, location.origin);
-  url.searchParams.set('lesson', choice);
-  url.hash = 'today';
-
-  useEffect(() => {
-    if (!selected) return;
-    try { localStorage.setItem(key(grade), JSON.stringify({ day: day(), id: choice })); }
-    catch { setMessage('이 기기에서는 저장할 수 없어요. 수업 링크를 복사해 주세요.'); }
-  }, [grade, choice]);
-
-  function choose(id) {
-    setChoice(id);
-    if (id) onSemester(id.split("-")[1]);
-    setMessage('');
-    if (!id) {
-      try { localStorage.removeItem(key(grade)); } catch {}
-    }
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url.href);
-      setMessage('수업 링크를 복사했어요. 학생들에게 이 링크를 보내 주세요.');
-    } catch {
-      setMessage('아래 주소를 길게 눌러 복사해 주세요.');
-    }
-  }
-
+export default function Today({ content, grade, onUnit, shared }) {
+  const selected = options(content, grade).find(item => item.id === shared.id);
+  if (!selected) return null;
   return (
     <section id="today" aria-label="오늘의 수업" className="today">
-        <div className="todayrow">
-          <h2>📌 오늘의 수업</h2>
-          <select aria-label="오늘의 소단원" value={selected?.id || ''} onChange={e => choose(e.target.value)}>
-            <option value="">{selected ? '선택 해제' : '소단원 선택'}</option>
-            {entries.map(item => <option key={item.id} value={item.id}>
-              {item.semester}학기 {item.unit.no}단원 · {item.lesson.title}{item.ready ? ' ✓' : ''}
-            </option>)}
-          </select>
-          {selected && <button className="btn bg-butter" onClick={copy}>수업 링크 복사</button>}
-        </div>
-        {selected && <div className="mt-4">
+        <h2 className="text-xl">📌 오늘의 수업</h2>
+        <div className="mt-4">
             <p className="text-sm">{grade}학년 {selected.semester}학기 · {selected.unit.no}단원 {selected.unit.title}</p>
             <h3 className="my-2 text-2xl">{selected.lesson.title}</h3>
             <p className="mb-3 text-base"><b>학습 목표</b> · {selected.lesson.goal || goals[selected.lesson.title] || ('‘'+selected.lesson.title+'’에서 배운 내용을 내 말로 설명할 수 있다.')}</p>
@@ -134,9 +83,7 @@ export default function Today({ content, grade, onSemester, onUnit, shared }) {
                 className="btn bg-mint px-3 py-2 text-sm">{task.title} · 결과물</a>)}
               <button className="btn bg-cream px-3 py-2 text-sm" onClick={() => onUnit(grade, {...selected.unit, semester:selected.semester})}>단원 전체 보기</button>
             </div>
-          </div>}
-          <p role="status" className="text-sm">{message}</p>
-          {message && selected && <input aria-label="수업 링크" className="w-full rounded-lg bg-cream p-2 text-sm" readOnly value={url.href} onFocus={e => e.target.select()} />}
+          </div>
     </section>
   );
 }

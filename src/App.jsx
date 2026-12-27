@@ -30,7 +30,7 @@ function route() {
 }
 function jump(dest) {
   const id = tabs.some(([key])=>key===dest) ? 'class' : dest;
-  document.getElementById(id || 'top')?.scrollIntoView({block:'start'});
+  (document.getElementById(id || 'top') || (id==='today' && document.getElementById('class')))?.scrollIntoView({block:'start'});
 }
 export default function App() {
   const [admin,setAdmin] = useState(location.hash==='#admin');
@@ -65,8 +65,14 @@ function Site() {
     else location.hash=hash;
   };
   useEffect(()=>{
-    if (shared) history.replaceState(null,'',location.pathname+'#grade-'+grade+'/today');
-    const change=()=>{setShared(null);setOpenNo(null);setView(route());};
+    const change=()=>{
+      if (new URLSearchParams(location.search).has('lesson')) {
+        const url=new URL(location.href);
+        url.searchParams.delete('lesson');
+        history.replaceState(null,'',url);
+      }
+      setShared(null);setOpenNo(null);setView(route());
+    };
     window.addEventListener('hashchange',change);
     return ()=>{window.removeEventListener('hashchange',change);clearTimeout(timer.current);};
   },[]);
@@ -99,7 +105,7 @@ function Site() {
             href={'#grade-'+grade+'/'+id}>{label}</a>)}
         </nav>
         {page==='units' && <>
-          <Today {...{content,grade,shared}} onUnit={showUnit} onSemester={setSemester}/>
+          {shared && <Today {...{content,grade,shared}} onUnit={showUnit}/>}
           <a href={'#grade-'+grade+'/tree'} className="prompt-link">
             <b>🌳 오늘의 질문</b><span>{daily(content.questions)}</span><b>→</b>
           </a>
