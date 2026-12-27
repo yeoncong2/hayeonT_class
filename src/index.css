@@ -54,7 +54,7 @@
 [data-grade="3"]{--wash:#e2d6ff}
 .classroom,.extra{max-width:1152px;margin:0 auto 42px;padding:0 16px}
 #class,#today,#units,#assessment,#lotto,#grades,.extra{scroll-margin-top:24px}
-.class-title,.roomnav,.todayrow,.unitbar,.terms,.prompt-link{display:flex;align-items:center}
+.class-title,.roomnav,.unitbar,.terms,.prompt-link{display:flex;align-items:center}
 .class-title,.unitbar{justify-content:space-between}
 .roomnav{margin:20px 0 24px;border:2px solid;border-radius:18px;overflow:hidden;background:white;box-shadow:3px 3px #3d3552}
 .roomnav a{flex:1;text-align:center;font:21px Jua,sans-serif;padding:14px 0}
@@ -62,9 +62,6 @@
 .roomnav a[aria-current],.terms button[aria-pressed=true]{background:var(--wash)}
 .roomnav a:hover{box-shadow:inset 0 -5px #3d355236}
 .today,.tree-box{border-radius:22px;border:2px solid;background:#fff;padding:18px 20px}
-.todayrow{gap:16px}
-.todayrow h2{font-size:22px}
-.todayrow select{flex:1;min-width:0;background:#f6f5f9;font-size:16px;padding:11px;border-radius:12px}
 .prompt-link{margin:14px 0;gap:16px;background:#fff4bc;border:2px solid;border-radius:18px;padding:14px 20px;line-height:1.45}
 .prompt-link b{font:20px Jua,sans-serif;white-space:nowrap}
 .prompt-link span{flex:1}
@@ -91,8 +88,7 @@
  #grades .card{min-width:0;padding:12px 4px}
  .roomnav a{font-size:16px;padding:12px 0}
  .class-title h2{font-size:19px}
- .today{padding:13px}.todayrow{flex-wrap:wrap;gap:9px}
- .todayrow h2{font-size:17px}.todayrow select{flex-basis:50%}.todayrow button{width:100%}
+ .today{padding:13px}
  .prompt-link{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px 14px}
  .prompt-link span{grid-row:2}.prompt-link b{font-size:17px}
  .prompt-link b:last-child{grid-column:2;grid-row:1/3}

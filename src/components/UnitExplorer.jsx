@@ -79,6 +79,26 @@ export function GameShelf({ games, grade, semester, onOpen }) {
   );
 }
 
+function LessonLink({ id }) {
+  const [message,setMessage] = useState('');
+  const url = new URL(location.pathname,location.origin);
+  url.searchParams.set('lesson',id);
+  url.hash = 'today';
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setMessage('수업 링크를 복사했어요.');
+    } catch {
+      setMessage('아래 주소를 복사해 주세요.');
+    }
+  }
+  return <div className="mt-3 text-sm">
+    <button className="font-bold underline underline-offset-4" onClick={copy}>수업 링크 복사</button>
+    <p role="status">{message}</p>
+    {message && <input aria-label="수업 링크" className="w-full rounded-lg bg-cream p-2" readOnly value={url.href} onFocus={e=>e.target.select()}/>}
+  </div>;
+}
+
 function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
   return (
     <Modal
@@ -113,6 +133,7 @@ function UnitModal({ unit, tone, grade, semester, onClose, notify }) {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Resources lesson={l} />
                   </div>
+                  <LessonLink id={[grade,semester,unit.no,i+1].join('-')}/>
                 </motion.li>
               );
             })}
