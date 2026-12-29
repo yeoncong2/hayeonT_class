@@ -32,11 +32,16 @@ $('unlock').onsubmit=async e=>{
   if(send){const reply=send;send=null;reply(password);return}
   let step='파일 요청',task;
   try{
-    const response=await fetch('/books/'+id+'.pdf',{credentials:'omit'});
-    if(!response.ok){step+=' '+response.status;throw Error()}
-    step='파일 확인';
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    if(String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error();
+    let bytes;
+    for(const url of ['/api/textbook?id='+id,'/books/'+id+'.pdf']){
+      try{
+        const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(60000)});
+        if(!response.ok)continue;
+        const data=new Uint8Array(await response.arrayBuffer());
+        if(String.fromCharCode(...data.slice(0,5))==='%PDF-'){bytes=data;break}
+      }catch{continue}
+    }
+    if(!bytes)throw Error('PDF unavailable');
     step='문서 읽기';
     $('msg').textContent='비밀번호를 확인하고 있어요.';
     task=getDocument({data:bytes,password,isEvalSupported:false});
