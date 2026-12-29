@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>문장 드래곤 · 짱하연T의 국어 탐구소</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="egg" viewBox="0 0 44 48"><path fill="#82d8bb" d="M12 16 8 3l13 7m10 7L38 4 25 9" stroke="#19483e" stroke-width="3" stroke-linejoin="round"/><path d="M22 6C3 6-7 43 22 43S41 6 22 6" fill="#6dd7ac" stroke="#18483d" stroke-width="3"/><ellipse cx="22" cy="31" rx="11" ry="7" fill="#ffebaf"/><circle cx="14" cy="23" r="2.3"/><circle cx="30" cy="23" r="2.3"/><path d="M19 31q3 4 6 0" fill="none" stroke="#18483d" stroke-width="2" stroke-linecap="round"/><path fill="#ffb64b" d="m22 0 4 10-4 4-4-4Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-10 16-10 16 0"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M3 7h12m4 0h2M3 17h2m5 0h11"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/></symbol>
+<symbol id="friends" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-9 14-9 14 0m-1-8a4 4 0 100-8m3 10q4 1 4 6"/></symbol>
+</defs></svg>
+<header><div class="bar"><div class="brand"><svg><use href="#egg"/></svg>문장 드래곤</div>
+<nav><button data-a="guide"><svg><use href="#book"/></svg>도감</button><button data-a="gallery"><svg><use href="#friends"/></svg>전시관</button><button data-a="settings" aria-label="설정"><svg><use href="#gear"/></svg></button><button data-a="login" id="user"><svg><use href="#person"/></svg><span>학번 로그인</span></button></nav></div></header>
+<main>
+<div class="heading"><div><small>중3 국어　/　1학기 2단원</small><h1>문장의 짜임과 표현 효과</h1></div><button id="status" data-a="login"></button></div>
+<div class="layout">
+<section class="habitat" aria-label="드래곤의 둥지">
+<div class="diorama" id="scene">
+<div class="sky" aria-hidden="true"><i class="sun"></i><i class="cloud"></i><i class="cloud far"></i><i class="ridge"></i><i class="trees"></i></div>
+<canvas tabindex="0" role="button" aria-label="드래곤 쓰다듬기" data-a="pet"></canvas>
+<button id="name" data-a="name"></button>
+<button id="dress" data-a="dress">✧ 꾸미기</button>
+<div id="bubble" role="status"></div>
+<button id="hatch" data-a="hatch">톡! 알 깨우기</button>
+</div>
+<div class="care" id="care"></div>
+</section>
+<aside><section id="today"></section><section id="stats"></section></aside>
+</div>
+<footer><span>짱하연T의 국어 탐구소</span><button data-a="help">게임 방법</button><button data-a="review">복습 노트</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="title"><div id="pane"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="questions.js"></script><script src="save.js"></script><script src="three.js"></script><script src="island.js"></script><script src="game.js"></script><script src="gallery.js"></script>
+</body></html>
