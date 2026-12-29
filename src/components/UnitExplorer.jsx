@@ -17,7 +17,9 @@ export function Resources({ lesson }) {
   const links = available(lesson);
   if (!links.length) return <span className="text-sm text-ink/70">자료 준비 중</span>;
   return links.map(({key,label,on,icon: Icon}) => {
-    const href = lesson[key].trim();
+    const original = lesson[key].trim();
+    const book = key === 'textbook' && original.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/view/);
+    const href = book ? '/reader.html?id=' + book[1] : original;
     return <a key={key} href={href} target="_blank" rel="noopener noreferrer"
       download={/\.hwpx?$/i.test(href) ? href.split('/').pop() : undefined}
       className={'btn px-3 py-2 text-sm ' + on}><Icon size={16} /> {label}</a>;
