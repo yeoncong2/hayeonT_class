@@ -1,4 +1,4 @@
-import {getDocument,GlobalWorkerOptions,PasswordResponses} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {getDocument,GlobalWorkerOptions} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import data from './data/content.json';
 GlobalWorkerOptions.workerSrc=worker;
@@ -6,43 +6,52 @@ const $=id=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get('id');
 const book=data.grades.flatMap(g=>Object.values(g.semesters).flat()).flatMap(u=>u.lessons)
   .find(l=>l.textbook==='https://drive.google.com/file/d/'+id+'/view');
-let doc,send,pending='',page=1,zoom=1,serial=0,render;
-$('exit').onclick=e=>{if(history.length===1){e.preventDefault();window.close();setTimeout(()=>location.replace('/'),200)}};
-$('retry').onclick=()=>location.reload();
+let doc,send,page=1,zoom=1,serial=0,render;
+const input=$('pass'), button=$('unlock').querySelector('button');
+function ready(message){
+  input.readOnly=false;button.disabled=false;button.textContent='교과서 열기';
+  $('msg').textContent=message;
+}
 function error(message){
-  $('bar').hidden=$('sheet').hidden=$('unlock').hidden=true;
+  $('bar').hidden=$('sheet').hidden=true;
   $('card').hidden=$('retry').hidden=false;
   $('msg').textContent=message;
 }
-function submit(){
-  if(!send||!pending)return;
-  const reply=send;
-  send=null;reply(pending);pending='';
-}
-$('unlock').onsubmit=e=>{
-  e.preventDefault();pending=$('pass').value;$('pass').value='';
-  $('unlock').hidden=true;$('msg').textContent='교과서를 여는 중이에요…';submit();
-};
-async function open(){
-  if(!book)return error('소단원에서 교과서 자료를 다시 선택해 주세요.');
+$('retry').onclick=()=>location.reload();
+if(book){
   $('lesson').textContent=$('title').textContent=document.title=book.title;
+  ready('');
+}else{button.disabled=true;$('msg').textContent='소단원에서 교과서 자료를 다시 선택해 주세요.'}
+$('unlock').onsubmit=async e=>{
+  e.preventDefault();
+  if(!book||button.disabled)return;
+  const password=input.value.trim();
+  if(!password)return;
+  input.readOnly=true;button.disabled=true;button.textContent='열고 있어요…';
+  $('msg').textContent='교과서를 불러오는 중이에요.';
+  if(send){const reply=send;send=null;reply(password);return}
+  let step='파일 요청',task;
   try{
     const response=await fetch('/books/'+id+'.pdf',{credentials:'omit'});
-    if(!response.ok)throw Error();
+    if(!response.ok){step+=' '+response.status;throw Error()}
+    step='파일 확인';
     const bytes=new Uint8Array(await response.arrayBuffer());
     if(String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error();
-    const task=getDocument({data:bytes,isEvalSupported:false});
-    task.onPassword=(reply,reason)=>{
-      send=reply;
-      if(reason===PasswordResponses.INCORRECT_PASSWORD){
-        $('unlock').hidden=false;$('msg').textContent='비밀번호가 맞지 않아요. 다시 입력해 주세요.';$('pass').focus();
-      }else if(!pending)$('msg').textContent='준비됐어요.';
-      submit();
+    step='문서 읽기';
+    $('msg').textContent='비밀번호를 확인하고 있어요.';
+    task=getDocument({data:bytes,password,isEvalSupported:false});
+    task.onPassword=reply=>{
+      send=reply;input.value='';
+      ready('비밀번호가 맞지 않아요. 다시 입력해 주세요.');input.focus();
     };
     doc=await task.promise;
-    $('card').hidden=true;$('bar').hidden=$('sheet').hidden=false;draw();
-  }catch{error('교과서를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
-}
+    input.value='';$('card').hidden=true;$('bar').hidden=$('sheet').hidden=false;draw();
+  }catch(err){
+    console.warn('교과서',step,err.name,err.message);
+    send=null;task?.destroy().catch(()=>{});
+    ready(step+' 단계에서 문제가 생겼어요. 교과서 열기를 다시 눌러 주세요.');
+  }
+};
 async function draw(){
   const n=++serial,box=$('sheet');
   render?.cancel();
@@ -70,4 +79,3 @@ $('fit').onclick=()=>{zoom=1;draw()};
 let timer;
 window.onresize=()=>{clearTimeout(timer);if(doc)timer=setTimeout(draw,200)};
 window.onkeydown=e=>{if(doc&&e.key==='ArrowLeft')$('prev').click();if(doc&&e.key==='ArrowRight')$('next').click()};
-open();

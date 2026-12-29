@@ -12,7 +12,7 @@ h1{font-size:25px;margin:10px 0}small{color:#515b78}form{display:grid;gap:12px}f
 </style></head><body>
 <header><b id="title">국어 탐구소</b><a href="/" id="exit">수업으로 돌아가기</a></header>
 <main id="card"><small>짱하연T의 국어 탐구소 · 교과서</small><h1 id="lesson">교과서 읽기</h1>
-<form id="unlock" autocomplete="off"><label for="pass">수업 비밀번호를 입력하세요.</label><input type="password" inputmode="numeric" id="pass" required autocomplete="off" autofocus><button>교과서 열기</button></form>
-<div role="status" id="msg">교과서를 준비하고 있어요.</div><button id="retry" hidden>다시 시도</button></main>
+<form id="unlock" onsubmit="return false" autocomplete="off"><label for="pass">수업 비밀번호를 입력하세요.</label><input type="password" inputmode="numeric" id="pass" enterkeyhint="go" required autocomplete="off" autofocus><button>교과서 열기</button></form>
+<div role="status" id="msg"></div><button id="retry" hidden>다시 시도</button></main>
 <nav hidden id="bar" aria-label="쪽 이동"><button id="prev">이전</button><span id="count" aria-live="polite"></span><button id="next">다음</button><button id="minus" aria-label="축소">−</button><button id="fit">맞춤</button><button id="plus" aria-label="확대">＋</button></nav>
 <div id="sheet" hidden></div><script type="module" src="/src/reader.js"></script></body></html>
